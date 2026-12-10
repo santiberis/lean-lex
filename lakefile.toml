@@ -1,0 +1,6 @@
+name = "lean-lex"
+version = "1.0.0"
+defaultTargets = ["LeanLex"]
+
+[[lean_lib]]
+name = "LeanLex"
