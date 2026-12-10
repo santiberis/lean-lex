@@ -50,6 +50,32 @@
       margin-bottom: 28px;
     }
 
+    .pill.tcb-ok {
+      background: var(--true-bg);
+      color: var(--true-fg);
+      border-color: var(--true-bd);
+    }
+
+    .ctd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .axiom-pre {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: #0f1522;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: #cbd5e1;
+      overflow-x: auto;
+      margin: 12px 0 0;
+      line-height: 1.6;
+    }
+
     .eyebrow {
       font-family: var(--mono);
       font-size: 12px;
@@ -318,18 +344,21 @@
 <body>
   <div class="wrap">
     <header>
-      <div class="eyebrow">lean-lex v1.0 · Lean 4.36.0 Kernel-Verified Legal Logic</div>
-      <h1>Paraconsistent, Bitemporal &amp; Defeasible Legal DSL</h1>
+      <div class="eyebrow">lean-lex v1.1 · Lean 4.36.0 Kernel-Verified Legal Logic</div>
+      <h1>Paraconsistent, Bitemporal, Defeasible &amp; CTD Legal DSL</h1>
       <p class="subtitle">
         Interactive explorer mirroring the exact semantics of <code>LeanLex/Belnap.lean</code>,
-        <code>LeanLex/Bitemporal.lean</code>, <code>LeanLex/Defeasible.lean</code>, and
-        <code>LeanLex/Cases.lean</code> across three grounded Mexican legal case studies.
+        <code>LeanLex/Bitemporal.lean</code>, <code>LeanLex/Defeasible.lean</code>,
+        <code>LeanLex/Cases.lean</code>, <code>LeanLex/CTD.lean</code>, and
+        <code>LeanLex/NonVacuity.lean</code> across four grounded Mexican legal case studies.
       </p>
       <div class="pill-row">
         <span class="pill">Belnap-Dunn FDE / LP</span>
         <span class="pill">Two-Clock (knownAt × validAt)</span>
         <span class="pill">Lex Superior &gt; Specialis &gt; Posterior</span>
-        <span class="pill">38 Lean 4 Theorems · 0 sorry · 0 Mathlib</span>
+        <span class="pill">CTD O₁ ⊗ O₂ ⊗ O₃ (CFF Art. 73)</span>
+        <span class="pill">51 Lean 4 Theorems · 6 Non-Vacuity Witnesses</span>
+        <span class="pill tcb-ok">#print axioms TCB Verified · 0 sorryAx · 0 native_decide</span>
       </div>
     </header>
 
@@ -429,9 +458,62 @@
       </div>
     </section>
 
+    <!-- Contrary-to-Duty (CFF Art. 73) & #print axioms TCB Audit -->
+    <div class="grid-2" style="margin-top: 24px;">
+      <section class="card">
+        <h2>Case 4 · Contrary-to-Duty (<code>CFF Art. 73</code>) Explorer</h2>
+        <p class="desc">
+          Mirrors <code>LeanLex/CTD.lean</code> (<code>O₁ ⊗ O₂ ⊗ O₃</code>). Violating timely payment (<code>O₁</code>)
+          activates <em>actualización + recargos</em> (<code>O₂</code>) without Chisholm explosion, while
+          <em>cumplimiento espontáneo</em> (<code>CFF Art. 73</code>) formally defeats <em>multas</em> (<code>O₃</code>).
+        </p>
+
+        <div class="preset-row">
+          <button class="preset-btn ctd-preset-btn" data-ctd-preset="timely">Preset: Timely (CFF Art. 6)</button>
+          <button class="preset-btn ctd-preset-btn" data-ctd-preset="spontaneous">Preset: Late Spontaneous (CFF Art. 73)</button>
+          <button class="preset-btn ctd-preset-btn" data-ctd-preset="post-audit">Preset: Post-SAT Requerimiento</button>
+        </div>
+
+        <div class="toggle-row">
+          <button class="toggle-btn" id="toggleCtdPrimary">Timely Primary (O₁): NO</button>
+          <button class="toggle-btn active" id="toggleCtdRepaired">Repaired Before Audit: YES</button>
+          <button class="toggle-btn active" id="toggleCtdSpontaneous">Spontaneous Compliance: YES</button>
+          <button class="toggle-btn active" id="toggleCtdExemption">CFF Art. 73 Exemption: ON</button>
+        </div>
+
+        <div class="ctd-grid" id="ctdGrid"></div>
+        <div class="bilattice-note" id="ctdNote"></div>
+      </section>
+
+      <section class="card">
+        <h2>Kernel TCB Audit (<code>#print axioms</code>)</h2>
+        <p class="desc">
+          Verified via <code>lake env lean LeanLex/VerifyAxioms.lean</code> on Lean 4.36.0.
+          Only standard kernel axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>) or none —
+          zero <code>sorryAx</code>, zero <code>Lean.ofReduceBool</code>, zero <code>Lean.trustCompiler</code>.
+        </p>
+        <div class="pill-row">
+          <span class="pill tcb-ok">sorryAx: 0</span>
+          <span class="pill tcb-ok">Lean.ofReduceBool: 0</span>
+          <span class="pill tcb-ok">Lean.trustCompiler: 0</span>
+          <span class="pill tcb-ok">Custom axioms: 0</span>
+        </div>
+        <pre class="axiom-pre">'LeanLex.Belnap.non_explosion' does not depend on any axioms
+'LeanLex.Belnap.ex_falso_invalid' does not depend on any axioms
+'LeanLex.ex_tunc_erases_past' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanLex.ex_nunc_preserves_past' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanLex.retrospective_cure_flips_history_general' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanLex.defeats_asymmetric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanLex.lex_superior_resolves_conflict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanLex.equal_rank_conflict_is_paraconsistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanLex.chisholm_non_explosion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanLex.cff_art73_spontaneous_defeats_multa' does not depend on any axioms</pre>
+      </section>
+    </div>
+
     <footer>
-      <span>lean-lex · Copyright (c) 2026 Santiago Beristain · MIT License</span>
-      <span>Exact mirror of LeanLex/Belnap.lean, Bitemporal.lean, Defeasible.lean, Cases.lean</span>
+      <span>lean-lex v1.1 · Copyright (c) 2026 Santiago Beristain · MIT License</span>
+      <span>Exact mirror of LeanLex/Belnap.lean, Bitemporal.lean, Defeasible.lean, Cases.lean, CTD.lean &amp; NonVacuity.lean</span>
     </footer>
   </div>
 
@@ -473,8 +555,25 @@
       healingDays: 15,
       lexSuperior: true,
       annulMode: "exTunc",
-      cureEnabled: true
+      cureEnabled: true,
+      ctdCompliedPrimary: false,
+      ctdRepairedBeforeAudit: true,
+      ctdSpontaneousCompliance: true,
+      ctdSpontaneousExemption: true
     };
+
+    function evalCTD(spontaneousExemption, compliedPrimary, repairedBeforeAudit, spontaneousCompliance) {
+      if (compliedPrimary) {
+        return { primaryOwed: false, reparationOwed: false, sanctionOwed: false };
+      }
+      const sanctionDefeated =
+        spontaneousExemption && repairedBeforeAudit && spontaneousCompliance;
+      return {
+        primaryOwed: true,
+        reparationOwed: true,
+        sanctionOwed: !sanctionDefeated
+      };
+    }
 
     function belnapMerge(a, b) {
       if (a === "neither") return b;
@@ -803,6 +902,82 @@
         }
       }
 
+      const ctdRes = evalCTD(
+        state.ctdSpontaneousExemption,
+        state.ctdCompliedPrimary,
+        state.ctdRepairedBeforeAudit,
+        state.ctdSpontaneousCompliance
+      );
+
+      const ctdPriBtn = document.getElementById("toggleCtdPrimary");
+      ctdPriBtn.textContent = `Timely Primary (O₁): ${state.ctdCompliedPrimary ? "YES" : "NO"}`;
+      ctdPriBtn.classList.toggle("active", state.ctdCompliedPrimary);
+
+      const ctdRepBtn = document.getElementById("toggleCtdRepaired");
+      ctdRepBtn.textContent = `Repaired Before Audit: ${state.ctdRepairedBeforeAudit ? "YES" : "NO"}`;
+      ctdRepBtn.classList.toggle("active", state.ctdRepairedBeforeAudit);
+
+      const ctdSpontBtn = document.getElementById("toggleCtdSpontaneous");
+      ctdSpontBtn.textContent = `Spontaneous Compliance: ${state.ctdSpontaneousCompliance ? "YES" : "NO"}`;
+      ctdSpontBtn.classList.toggle("active", state.ctdSpontaneousCompliance);
+
+      const ctdExBtn = document.getElementById("toggleCtdExemption");
+      ctdExBtn.textContent = `CFF Art. 73 Exemption: ${state.ctdSpontaneousExemption ? "ON" : "OFF"}`;
+      ctdExBtn.classList.toggle("active", state.ctdSpontaneousExemption);
+
+      const ctdCards = [
+        {
+          title: "O₁ · Primary Tax Duty",
+          pred: "CFF Art. 6 (pago oportuno)",
+          owed: ctdRes.primaryOwed,
+          reason: ctdRes.primaryOwed
+            ? "Primary deadline missed: underlying tax principal remains owed."
+            : "Timely compliance satisfied; no unpaid primary duty."
+        },
+        {
+          title: "O₂ · Reparation Duty",
+          pred: "CFF Art. 17-A actualización + Art. 21 recargos",
+          owed: ctdRes.reparationOwed,
+          reason: ctdRes.reparationOwed
+            ? "Contrary-to-duty reparation active even under CFF Art. 73 spontaneous compliance."
+            : "Primary satisfied; reparation chain never triggered."
+        },
+        {
+          title: "O₃ · Administrative Sanction",
+          pred: "CFF Art. 81/82 (multas fiscales)",
+          owed: ctdRes.sanctionOwed,
+          reason: ctdRes.sanctionOwed
+            ? "Sanction active: no spontaneous repair before SAT requerimiento."
+            : state.ctdCompliedPrimary
+            ? "No violation: sanction inactive."
+            : "DEFEATED by CFF Art. 73 (cumplimiento espontáneo before SAT requerimiento)."
+        }
+      ];
+
+      document.getElementById("ctdGrid").innerHTML = ctdCards
+        .map(
+          (c) => `
+          <div class="matrix-cell">
+            <div class="title">${c.title}</div>
+            <div class="pred">${c.pred}</div>
+            <span class="badge ${c.owed ? "both" : "trueVal"}">${c.owed ? "OWED (true)" : "NOT OWED (false)"}</span>
+            <div class="reason">${c.reason}</div>
+          </div>`
+        )
+        .join("");
+
+      const ctdNoteEl = document.getElementById("ctdNote");
+      if (state.ctdCompliedPrimary) {
+        ctdNoteEl.textContent =
+          "primary_compliance_avoids_reparation: O₁ satisfied -> O₂ = false, O₃ = false.";
+      } else if (!ctdRes.sanctionOwed) {
+        ctdNoteEl.textContent =
+          "cff_art73_spontaneous_defeats_multa + chisholm_non_explosion: O₁ violated -> O₂ (actualización + recargos) = true, O₃ (multa) = false, zero Belnap.both conflicts, unrelated sanctions = neither.";
+      } else {
+        ctdNoteEl.textContent =
+          "post_audit_activates_full_chain + chisholm_non_explosion: Post-requerimiento violation -> O₁ = true, O₂ = true, O₃ = true, zero Belnap.both conflicts, unrelated sanctions = neither.";
+      }
+
       document.getElementById("normTableBody").innerHTML = corpus
         .map((n) => {
           const active = isActiveAt(n, known.n, valid.n, cures);
@@ -864,6 +1039,49 @@
     document.getElementById("toggleCure").addEventListener("click", () => {
       state.cureEnabled = !state.cureEnabled;
       render();
+    });
+
+    document.getElementById("toggleCtdPrimary").addEventListener("click", () => {
+      state.ctdCompliedPrimary = !state.ctdCompliedPrimary;
+      render();
+    });
+
+    document.getElementById("toggleCtdRepaired").addEventListener("click", () => {
+      state.ctdRepairedBeforeAudit = !state.ctdRepairedBeforeAudit;
+      render();
+    });
+
+    document.getElementById("toggleCtdSpontaneous").addEventListener("click", () => {
+      state.ctdSpontaneousCompliance = !state.ctdSpontaneousCompliance;
+      render();
+    });
+
+    document.getElementById("toggleCtdExemption").addEventListener("click", () => {
+      state.ctdSpontaneousExemption = !state.ctdSpontaneousExemption;
+      render();
+    });
+
+    document.querySelectorAll(".ctd-preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = btn.dataset.ctdPreset;
+        if (p === "timely") {
+          state.ctdCompliedPrimary = true;
+          state.ctdRepairedBeforeAudit = true;
+          state.ctdSpontaneousCompliance = true;
+          state.ctdSpontaneousExemption = true;
+        } else if (p === "spontaneous") {
+          state.ctdCompliedPrimary = false;
+          state.ctdRepairedBeforeAudit = true;
+          state.ctdSpontaneousCompliance = true;
+          state.ctdSpontaneousExemption = true;
+        } else if (p === "post-audit") {
+          state.ctdCompliedPrimary = false;
+          state.ctdRepairedBeforeAudit = false;
+          state.ctdSpontaneousCompliance = false;
+          state.ctdSpontaneousExemption = true;
+        }
+        render();
+      });
     });
 
     document.querySelectorAll(".preset-btn").forEach((btn) => {
