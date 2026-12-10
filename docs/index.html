@@ -5,170 +5,560 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>lean-lex — Paraconsistent, Bitemporal &amp; Defeasible Legal DSL in Lean 4</title>
+  <meta name="description" content="Lean 4.36.0 kernel-verified paraconsistent (Belnap-Dunn FDE), bitemporal (knownAt × validAt), defeasible, and contrary-to-duty legal DSL across four grounded Mexican legal case studies." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #121826;
-      --surface-2: #182133;
-      --border: #263248;
-      --text: #e6edf7;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --true-bg: rgba(16, 185, 129, 0.14);
-      --true-fg: #34d399;
-      --true-bd: rgba(52, 211, 153, 0.45);
-      --false-bg: rgba(244, 63, 94, 0.14);
-      --false-fg: #fb7185;
-      --false-bd: rgba(251, 113, 133, 0.45);
-      --both-bg: rgba(245, 158, 11, 0.16);
-      --both-fg: #fbbf24;
-      --both-bd: rgba(251, 191, 36, 0.5);
-      --neither-bg: rgba(148, 163, 184, 0.14);
-      --neither-fg: #cbd5e1;
-      --neither-bd: rgba(148, 163, 184, 0.45);
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      --bg: #0A0C10;
+      --surface: #11141B;
+      --surface-2: #171B24;
+      --surface-code: #0D1017;
+      --hairline: rgba(255, 255, 255, 0.08);
+      --hairline-strong: rgba(255, 255, 255, 0.16);
+      --ink: #F3F5F8;
+      --ink-secondary: #CBD5E1;
+      --muted: #94A3B8;
+
+      --safe: #10B981;
+      --safe-bg: rgba(16, 185, 129, 0.10);
+      --safe-bd: rgba(16, 185, 129, 0.30);
+
+      --warn: #F59E0B;
+      --warn-bg: rgba(245, 158, 11, 0.10);
+      --warn-bd: rgba(245, 158, 11, 0.30);
+
+      --danger: #EF4444;
+      --danger-bg: rgba(239, 68, 68, 0.10);
+      --danger-bd: rgba(239, 68, 68, 0.30);
+
+      --focus: #38BDF8;
+      --focus-bg: rgba(56, 189, 248, 0.10);
+      --focus-bd: rgba(56, 189, 248, 0.32);
+
+      --neutral-bg: rgba(148, 163, 184, 0.10);
+      --neutral-bd: rgba(148, 163, 184, 0.26);
+
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --dur-press: 90ms;
+      --dur-ui: 180ms;
+      --dur-enter: 280ms;
+      --ease-out: cubic-bezier(.2, .8, .2, 1);
+
+      --radius: 10px;
+      --radius-sm: 7px;
+      --max-w: 1200px;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
     body {
       margin: 0;
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink);
       font-family: var(--sans);
-      line-height: 1.5;
+      font-size: 14.5px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
-    .wrap {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 32px 20px 64px;
+    a {
+      color: var(--focus);
+      text-decoration: none;
+      transition: color var(--dur-ui) var(--ease-out);
     }
 
-    header {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 24px;
-      margin-bottom: 28px;
+    a:hover {
+      color: var(--ink);
     }
 
-    .pill.tcb-ok {
-      background: var(--true-bg);
-      color: var(--true-fg);
-      border-color: var(--true-bd);
-    }
-
-    .ctd-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 14px;
-    }
-
-    .axiom-pre {
+    code, pre, .mono {
       font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    code {
+      font-size: 0.88em;
+      color: var(--ink-secondary);
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      padding: 0.1em 0.38em;
+      border-radius: 4px;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(10, 12, 16, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .topbar-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 20px;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--safe);
+      flex-shrink: 0;
+    }
+
+    .spec-pill {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      padding: 3px 9px;
+      white-space: nowrap;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-anchor {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: color var(--dur-ui) var(--ease-out), background-color var(--dur-ui) var(--ease-out);
+    }
+
+    .nav-anchor:hover {
+      color: var(--ink);
+      background: var(--surface-2);
+    }
+
+    .nav-gh {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 34px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      transition: border-color var(--dur-ui) var(--ease-out), background-color var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out);
+    }
+
+    .nav-gh:hover {
+      border-color: var(--hairline-strong);
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+
+    /* Compendium Switcher */
+    .compendium {
+      position: relative;
+    }
+
+    .compendium summary {
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color var(--dur-ui) var(--ease-out), background-color var(--dur-ui) var(--ease-out);
+    }
+
+    .compendium summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .compendium summary:hover,
+    .compendium[open] summary {
+      border-color: var(--focus-bd);
+      background: var(--focus-bg);
+      color: var(--focus);
+    }
+
+    .compendium-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 300px;
+      background: var(--surface);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius);
+      padding: 6px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      z-index: 80;
+    }
+
+    .compendium-head {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 6px 10px 6px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 4px;
+    }
+
+    .compendium-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      color: var(--ink-secondary);
+      transition: background-color var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out);
+    }
+
+    .compendium-item:hover {
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+
+    .compendium-item.current {
+      background: var(--focus-bg);
+      border: 1px solid var(--focus-bd);
+      color: var(--ink);
+    }
+
+    .compendium-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      display: block;
+    }
+
+    .compendium-sub {
       font-size: 11.5px;
-      background: #0f1522;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
-      color: #cbd5e1;
-      overflow-x: auto;
-      margin: 12px 0 0;
-      line-height: 1.6;
+      color: var(--muted);
+      display: block;
+      margin-top: 1px;
+    }
+
+    .compendium-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--focus);
+      white-space: nowrap;
+    }
+
+    /* Main Layout */
+    .wrap {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 20px 20px 64px;
+    }
+
+    /* Compact Editorial Header */
+    .hero-compact {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px 24px;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .hero-copy {
+      max-width: 740px;
     }
 
     .eyebrow {
       font-family: var(--mono);
-      font-size: 12px;
+      font-size: 11px;
+      font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 8px;
+      color: var(--focus);
+      margin: 0 0 6px;
     }
 
     h1 {
-      margin: 0 0 10px;
-      font-size: clamp(26px, 4vw, 38px);
-      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      color: var(--ink);
     }
 
     .subtitle {
+      margin: 0;
       color: var(--muted);
-      max-width: 780px;
-      margin: 0 0 18px;
-      font-size: 15px;
+      font-size: 13.5px;
+      line-height: 1.5;
     }
 
-    .pill-row {
+    .hero-pills {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
     }
 
-    .pill {
+    .meta-pill {
       font-family: var(--mono);
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--ink-secondary);
+      white-space: nowrap;
     }
 
+    .meta-pill.ok {
+      background: var(--safe-bg);
+      border-color: var(--safe-bd);
+      color: var(--safe);
+    }
+
+    /* Primary KPI Strip (Above the Fold) */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .kpi-value {
+      font-family: var(--mono);
+      font-size: 24px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .kpi-value.safe { color: var(--safe); }
+    .kpi-value.focus { color: var(--focus); }
+    .kpi-value.warn { color: var(--warn); }
+
+    .kpi-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+    }
+
+    .kpi-sub {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Dashboard Grids & Cards */
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 20px;
-      margin-bottom: 24px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+      align-items: start;
+    }
+
+    .grid-2.equal {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .card {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
       padding: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .card-kicker {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
     }
 
     .card h2 {
       margin: 0 0 6px;
-      font-size: 18px;
+      font-size: 16.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink);
     }
 
     .card .desc {
       margin: 0 0 16px;
       font-size: 13px;
       color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Controls & Presets */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      min-height: 34px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline);
+      background: var(--surface-2);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: border-color var(--dur-ui) var(--ease-out), background-color var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out), transform var(--dur-press) var(--ease-out);
+    }
+
+    .preset-btn:hover {
+      border-color: var(--hairline-strong);
+      color: var(--ink);
+    }
+
+    .preset-btn:active {
+      transform: scale(0.98);
+    }
+
+    .preset-btn.active {
+      border-color: var(--focus-bd);
+      background: var(--focus-bg);
+      color: var(--focus);
     }
 
     .control-group {
       margin-bottom: 16px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
     }
 
     .control-label {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      font-size: 13px;
-      margin-bottom: 6px;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      margin-bottom: 8px;
     }
 
     .date-readout {
       font-family: var(--mono);
-      color: var(--accent);
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--focus);
       font-weight: 600;
+      white-space: nowrap;
     }
 
     input[type="range"] {
       width: 100%;
-      accent-color: var(--accent);
+      height: 28px;
+      margin: 0;
+      accent-color: var(--focus);
       cursor: pointer;
+      background: transparent;
     }
 
     .ticks {
       display: flex;
       justify-content: space-between;
+      gap: 4px;
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 10.5px;
+      font-variant-numeric: tabular-nums;
       color: var(--muted);
       margin-top: 2px;
     }
@@ -176,196 +566,401 @@
     .toggle-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       margin-top: 12px;
     }
 
     .toggle-btn {
+      appearance: none;
       font-family: var(--mono);
       font-size: 12px;
+      font-weight: 500;
+      min-height: 38px;
       padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline);
       background: var(--surface-2);
       color: var(--muted);
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: border-color var(--dur-ui) var(--ease-out), background-color var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out), transform var(--dur-press) var(--ease-out);
+    }
+
+    .toggle-btn:hover {
+      border-color: var(--hairline-strong);
+      color: var(--ink);
+    }
+
+    .toggle-btn:active {
+      transform: scale(0.98);
     }
 
     .toggle-btn.active {
-      border-color: var(--accent);
-      color: var(--text);
-      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--focus-bd);
+      background: var(--focus-bg);
+      color: var(--focus);
     }
 
+    /* Semantic Badges */
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       font-family: var(--mono);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      padding: 3px 8px;
+      border-radius: 5px;
       border: 1px solid transparent;
       white-space: nowrap;
     }
 
     .badge.trueVal {
-      background: var(--true-bg);
-      color: var(--true-fg);
-      border-color: var(--true-bd);
+      background: var(--safe-bg);
+      color: var(--safe);
+      border-color: var(--safe-bd);
     }
 
     .badge.falseVal {
-      background: var(--false-bg);
-      color: var(--false-fg);
-      border-color: var(--false-bd);
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger-bd);
     }
 
     .badge.both {
-      background: var(--both-bg);
-      color: var(--both-fg);
-      border-color: var(--both-bd);
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: var(--warn-bd);
     }
 
     .badge.neither {
-      background: var(--neither-bg);
-      color: var(--neither-fg);
-      border-color: var(--neither-bd);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-
-    th {
-      font-family: var(--mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      background: var(--neutral-bg);
       color: var(--muted);
+      border-color: var(--neutral-bd);
     }
 
-    .code-inline {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: #bae6fd;
-    }
-
-    .matrix-grid {
+    /* Belnap & CTD Matrix */
+    .matrix-grid,
+    .ctd-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 10px;
       margin-top: 12px;
     }
 
     .matrix-cell {
       background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+      transition: border-color var(--dur-ui) var(--ease-out);
+    }
+
+    .matrix-cell:hover {
+      border-color: var(--hairline-strong);
     }
 
     .matrix-cell .title {
       font-size: 13px;
       font-weight: 600;
-      margin-bottom: 4px;
+      color: var(--ink);
+      margin-bottom: 3px;
     }
 
     .matrix-cell .pred {
       font-family: var(--mono);
       font-size: 11px;
       color: var(--muted);
-      margin-bottom: 10px;
-      word-break: break-all;
+      margin-bottom: 9px;
+      word-break: break-word;
     }
 
     .matrix-cell .reason {
       font-size: 12px;
       color: var(--muted);
       margin-top: 8px;
-    }
-
-    .preset-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .preset-btn {
-      font-family: var(--mono);
-      font-size: 11px;
-      padding: 6px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: #0f1522;
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    .preset-btn:hover {
-      border-color: var(--accent);
+      line-height: 1.45;
     }
 
     .bilattice-note {
       font-family: var(--mono);
-      font-size: 12px;
-      background: #0f1522;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
+      font-size: 11.5px;
+      line-height: 1.55;
+      background: var(--surface-code);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      color: var(--ink-secondary);
+      margin-top: 12px;
+    }
+
+    /* Norm Trace Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-sm);
+      background: var(--surface-code);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--hairline);
+      vertical-align: middle;
+    }
+
+    th {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
       color: var(--muted);
-      margin-top: 14px;
+      background: var(--surface-2);
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr {
+      transition: background-color var(--dur-ui) var(--ease-out);
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .code-inline {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    /* TCB Audit Pre */
+    .axiom-pre {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-code);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+      color: var(--ink-secondary);
+      overflow-x: auto;
+      margin: 12px 0 0;
+      line-height: 1.65;
     }
 
     footer {
-      margin-top: 32px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      font-size: 12px;
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid var(--hairline);
+      font-family: var(--mono);
+      font-size: 11.5px;
       color: var(--muted);
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
+    }
+
+    /* Focus rings */
+    button:focus-visible,
+    a:focus-visible,
+    summary:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Responsive Breakpoints (1440px -> 960px -> 390px) */
+    @media (max-width: 960px) {
+      .kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid-2,
+      .grid-2.equal {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .topbar-inner {
+        padding: 8px 14px;
+      }
+      .spec-pill,
+      .nav-anchor {
+        display: none;
+      }
+      .nav-gh,
+      .compendium summary,
+      .preset-btn,
+      .toggle-btn {
+        min-height: 44px;
+      }
+      input[type="range"] {
+        height: 44px;
+      }
+      .wrap {
+        padding: 16px 14px 48px;
+      }
+      .card {
+        padding: 16px;
+      }
+      .compendium-menu {
+        width: min(300px, calc(100vw - 28px));
+      }
+      .ticks {
+        font-size: 9.5px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="eyebrow">lean-lex v1.1 · Lean 4.36.0 Kernel-Verified Legal Logic</div>
-      <h1>Paraconsistent, Bitemporal, Defeasible &amp; CTD Legal DSL</h1>
-      <p class="subtitle">
-        Interactive explorer mirroring the exact semantics of <code>LeanLex/Belnap.lean</code>,
-        <code>LeanLex/Bitemporal.lean</code>, <code>LeanLex/Defeasible.lean</code>,
-        <code>LeanLex/Cases.lean</code>, <code>LeanLex/CTD.lean</code>, and
-        <code>LeanLex/NonVacuity.lean</code> across four grounded Mexican legal case studies.
-      </p>
-      <div class="pill-row">
-        <span class="pill">Belnap-Dunn FDE / LP</span>
-        <span class="pill">Two-Clock (knownAt × validAt)</span>
-        <span class="pill">Lex Superior &gt; Specialis &gt; Posterior</span>
-        <span class="pill">CTD O₁ ⊗ O₂ ⊗ O₃ (CFF Art. 73)</span>
-        <span class="pill">51 Lean 4 Theorems · 6 Non-Vacuity Witnesses</span>
-        <span class="pill tcb-ok">#print axioms TCB Verified · 0 sorryAx · 0 native_decide</span>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="brand-link" href="#top">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>lean-lex</span>
+        </a>
+        <span class="spec-pill">Lean 4.36.0 · 0 sorry · MIT</span>
       </div>
-    </header>
 
-    <div class="grid-2">
-      <!-- Two-Clock Bitemporal Explorer -->
+      <nav class="nav-actions" aria-label="Primary">
+        <a class="nav-anchor" href="#simulator">Two-Clock</a>
+        <a class="nav-anchor" href="#trace">Norm Trace</a>
+        <a class="nav-anchor" href="#ctd">CFF Art. 73</a>
+        <a class="nav-anchor" href="#tcb">TCB Audit</a>
+        <a class="nav-gh" href="https://github.com/santiberis/lean-lex" target="_blank" rel="noopener">GitHub ↗</a>
+
+        <details class="compendium" id="compendiumSwitcher">
+          <summary aria-label="Switch across santiberis Lean 4 compendium">Compendium ▾</summary>
+          <div class="compendium-menu" role="menu">
+            <div class="compendium-head">santiberis · Formal Verification Suite (7)</div>
+            <a class="compendium-item" href="https://santiberis.github.io/godel-americas/" role="menuitem">
+              <span>
+                <span class="compendium-title">godel-americas</span>
+                <span class="compendium-sub">35 OAS Constitutional Loophole</span>
+              </span>
+              <span class="compendium-tag">↗</span>
+            </a>
+            <a class="compendium-item current" href="https://santiberis.github.io/lean-lex/" aria-current="page" role="menuitem">
+              <span>
+                <span class="compendium-title">lean-lex</span>
+                <span class="compendium-sub">Paraconsistent &amp; Bitemporal Legal DSL</span>
+              </span>
+              <span class="compendium-tag">Current</span>
+            </a>
+            <a class="compendium-item" href="https://santiberis.github.io/lean-latam-law/" role="menuitem">
+              <span>
+                <span class="compendium-title">lean-latam-law</span>
+                <span class="compendium-sub">LATAM Formal Legal Verification</span>
+              </span>
+              <span class="compendium-tag">↗</span>
+            </a>
+            <a class="compendium-item" href="https://santiberis.github.io/lean-usmca/" role="menuitem">
+              <span>
+                <span class="compendium-title">lean-usmca</span>
+                <span class="compendium-sub">USMCA / T-MEC Rules of Origin</span>
+              </span>
+              <span class="compendium-tag">↗</span>
+            </a>
+            <a class="compendium-item" href="https://santiberis.github.io/lean-rmf-sat-mx/" role="menuitem">
+              <span>
+                <span class="compendium-title">lean-rmf-sat-mx</span>
+                <span class="compendium-sub">Mexican Tax (RMF / SAT) Formalization</span>
+              </span>
+              <span class="compendium-tag">↗</span>
+            </a>
+            <a class="compendium-item" href="https://santiberis.github.io/lean-agent-guard/" role="menuitem">
+              <span>
+                <span class="compendium-title">lean-agent-guard</span>
+                <span class="compendium-sub">Verified AI Agent Guardrails</span>
+              </span>
+              <span class="compendium-tag">↗</span>
+            </a>
+            <a class="compendium-item" href="https://santiberis.github.io/unhobble-bench/" role="menuitem">
+              <span>
+                <span class="compendium-title">unhobble-bench</span>
+                <span class="compendium-sub">Agent Capability Benchmarks</span>
+              </span>
+              <span class="compendium-tag">↗</span>
+            </a>
+          </div>
+        </details>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <section class="hero-compact">
+      <div class="hero-copy">
+        <p class="eyebrow">lean-lex v1.1 · Kernel-Verified Legal Logic</p>
+        <h1>Paraconsistent, Bitemporal, Defeasible &amp; CTD Legal DSL</h1>
+        <p class="subtitle">
+          Exact browser semantics of <code>Belnap.lean</code>, <code>Bitemporal.lean</code>, <code>Defeasible.lean</code>, <code>Cases.lean</code>, <code>CTD.lean</code>, and <code>NonVacuity.lean</code> across four Mexican legal case studies.
+        </p>
+      </div>
+      <div class="hero-pills">
+        <span class="meta-pill">Belnap-Dunn FDE / LP</span>
+        <span class="meta-pill">Lex Superior &gt; Specialis &gt; Posterior</span>
+        <span class="meta-pill ok">#print axioms TCB Verified</span>
+      </div>
+    </section>
+
+    <!-- Primary KPI Strip -->
+    <section class="kpi-strip" aria-label="Verification metrics">
+      <div class="kpi-card">
+        <div class="kpi-value focus">51</div>
+        <div class="kpi-label">Kernel Theorems</div>
+        <div class="kpi-sub">6 non-vacuity witnesses</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value safe">0</div>
+        <div class="kpi-label">sorryAx / native_decide</div>
+        <div class="kpi-sub">Standard Lean 4.36.0 TCB</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">4</div>
+        <div class="kpi-label">Grounded MX Cases</div>
+        <div class="kpi-sub">RMF · SCJN · CPF · CFF Art. 73</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value warn">4-Valued</div>
+        <div class="kpi-label">Belnap-Dunn Bilattice</div>
+        <div class="kpi-sub">true · false · both · neither</div>
+      </div>
+    </section>
+
+    <!-- Primary Interactive Simulator (Above the Fold) -->
+    <div class="grid-2" id="simulator">
       <section class="card">
+        <div class="card-header">
+          <span class="card-kicker">01 · Bitemporal Controls</span>
+          <span class="card-kicker">knownAt × validAt</span>
+        </div>
         <h2>Two-Clock Bitemporal Explorer</h2>
         <p class="desc">
           Move the <strong>Knowledge Clock</strong> (DOF publication / SCJN ruling date) and the
@@ -373,11 +968,11 @@
         </p>
 
         <div class="preset-row">
-          <button class="preset-btn" data-preset="rmf-conflict">Preset: RMF 2024 Conflict</button>
-          <button class="preset-btn" data-preset="scjn-before">Preset: Before SCJN Ruling</button>
-          <button class="preset-btn" data-preset="scjn-after-past">Preset: After SCJN (Past Act)</button>
-          <button class="preset-btn" data-preset="dof-pre-cure">Preset: Pre-DOF Cure</button>
-          <button class="preset-btn" data-preset="dof-post-cure">Preset: Post-DOF Cure</button>
+          <button class="preset-btn" type="button" data-preset="rmf-conflict">RMF 2024 Conflict</button>
+          <button class="preset-btn" type="button" data-preset="scjn-before">Before SCJN Ruling</button>
+          <button class="preset-btn" type="button" data-preset="scjn-after-past">After SCJN (Past Act)</button>
+          <button class="preset-btn" type="button" data-preset="dof-pre-cure">Pre-DOF Cure</button>
+          <button class="preset-btn" type="button" data-preset="dof-post-cure">Post-DOF Cure</button>
         </div>
 
         <div class="control-group">
@@ -385,7 +980,7 @@
             <span>Knowledge Clock (<code>knownAt</code> — DOF / Court Date)</span>
             <span class="date-readout" id="knownReadout">2024-06-15</span>
           </div>
-          <input type="range" id="knownSlider" min="0" max="11" step="1" value="6" />
+          <input type="range" id="knownSlider" min="0" max="11" step="1" value="6" aria-label="Knowledge clock date" />
           <div class="ticks">
             <span>2023-01</span><span>2024-01</span><span>2024-06-10 SCJN</span><span>2024-09-15 Cure</span><span>2025-01</span>
           </div>
@@ -396,52 +991,56 @@
             <span>Valid-Time Clock (<code>validAt</code> — Legal Effect Date)</span>
             <span class="date-readout" id="validReadout">2024-06-15</span>
           </div>
-          <input type="range" id="validSlider" min="0" max="11" step="1" value="6" />
+          <input type="range" id="validSlider" min="0" max="11" step="1" value="6" aria-label="Valid-time clock date" />
           <div class="ticks">
             <span>2023-01</span><span>2024-01</span><span>2024-06-10</span><span>2024-09</span><span>2025-01</span>
           </div>
         </div>
 
-        <div class="control-group">
+        <div class="control-group" style="margin-bottom: 0;">
           <div class="control-label">
             <span>Case 3 · CPF Art. 289 Healing Duration (<code>healingDays</code>)</span>
-            <span class="date-readout" id="daysReadout">15 días (Boundary Gap)</span>
+            <span class="date-readout" id="daysReadout">15 días (Statutory Laguna)</span>
           </div>
-          <input type="range" id="daysSlider" min="10" max="20" step="1" value="15" />
+          <input type="range" id="daysSlider" min="10" max="20" step="1" value="15" aria-label="CPF Art. 289 healing days" />
           <div class="ticks">
             <span>10d (&lt;15)</span><span>14d</span><span>15d (LAGUNA)</span><span>16d</span><span>20d (&gt;15)</span>
           </div>
         </div>
 
         <div class="toggle-row">
-          <button class="toggle-btn active" id="toggleLexSuperior">Lex Superior: ON</button>
-          <button class="toggle-btn active" id="toggleAnnulMode">SCJN Mode: EX TUNC</button>
-          <button class="toggle-btn active" id="toggleCure">DOF Cure (2024-09-15): ON</button>
+          <button class="toggle-btn active" type="button" id="toggleLexSuperior">Lex Superior: ON</button>
+          <button class="toggle-btn active" type="button" id="toggleAnnulMode">SCJN Mode: EX TUNC</button>
+          <button class="toggle-btn active" type="button" id="toggleCure">DOF Cure (2024-09-15): ON</button>
         </div>
       </section>
 
-      <!-- Live Belnap 4-Valued Truth Matrix -->
       <section class="card">
+        <div class="card-header">
+          <span class="card-kicker">02 · Paraconsistent Evaluation</span>
+          <span class="card-kicker">Belnap.lean</span>
+        </div>
         <h2>Belnap 4-Valued Truth Matrix</h2>
         <p class="desc">
-          Live evaluation of all three Mexican legal case studies. Toggle <strong>Lex Superior</strong> off
-          to watch <code>Belnap.both</code> isolate the RMF conflict while <code>cfdi_uuid_required</code> stays <code>trueVal</code>.
+          Live evaluation across Cases 1–3. Toggle <strong>Lex Superior</strong> off to watch <code>Belnap.both</code> isolate the RMF conflict while <code>cfdi_uuid_required</code> remains <code>trueVal</code>.
         </p>
 
         <div class="matrix-grid" id="matrixGrid"></div>
-
         <div class="bilattice-note" id="nonExplosionNote"></div>
       </section>
     </div>
 
     <!-- Active Norms Trace Table -->
-    <section class="card">
+    <section class="card" id="trace" style="margin-bottom: 16px;">
+      <div class="card-header">
+        <span class="card-kicker">03 · Defeasible Trace</span>
+        <span class="card-kicker">Defeasible.lean</span>
+      </div>
       <h2>Active &amp; Defeated Norm Trace at (<code>knownAt</code>, <code>validAt</code>)</h2>
       <p class="desc">
-        Shows every norm in the three case-study corpora, whether it is bitemporally active at the selected clocks,
-        and whether it is defeated by a higher-rank opposing norm.
+        Every norm in the three case-study corpora, its bitemporal activation window at the selected clocks, and whether a higher-rank opposing norm defeats it.
       </p>
-      <div style="overflow-x: auto;">
+      <div class="table-wrap">
         <table>
           <thead>
             <tr>
@@ -460,44 +1059,49 @@
     </section>
 
     <!-- Contrary-to-Duty (CFF Art. 73) & #print axioms TCB Audit -->
-    <div class="grid-2" style="margin-top: 24px;">
-      <section class="card">
+    <div class="grid-2 equal">
+      <section class="card" id="ctd">
+        <div class="card-header">
+          <span class="card-kicker">04 · Contrary-to-Duty Chain</span>
+          <span class="card-kicker">O₁ ⊗ O₂ ⊗ O₃</span>
+        </div>
         <h2>Case 4 · Contrary-to-Duty (<code>CFF Art. 73</code>) Explorer</h2>
         <p class="desc">
-          Mirrors <code>LeanLex/CTD.lean</code> (<code>O₁ ⊗ O₂ ⊗ O₃</code>). Violating timely payment (<code>O₁</code>)
-          activates <em>actualización + recargos</em> (<code>O₂</code>) without Chisholm explosion, while
-          <em>cumplimiento espontáneo</em> (<code>CFF Art. 73</code>) formally defeats <em>multas</em> (<code>O₃</code>).
+          Mirrors <code>LeanLex/CTD.lean</code>. Violating timely payment (<code>O₁</code>) activates <em>actualización + recargos</em> (<code>O₂</code>) without Chisholm explosion, while <em>cumplimiento espontáneo</em> (<code>CFF Art. 73</code>) formally defeats <em>multas</em> (<code>O₃</code>).
         </p>
 
         <div class="preset-row">
-          <button class="preset-btn ctd-preset-btn" data-ctd-preset="timely">Preset: Timely (CFF Art. 6)</button>
-          <button class="preset-btn ctd-preset-btn" data-ctd-preset="spontaneous">Preset: Late Spontaneous (CFF Art. 73)</button>
-          <button class="preset-btn ctd-preset-btn" data-ctd-preset="post-audit">Preset: Post-SAT Requerimiento</button>
+          <button class="preset-btn ctd-preset-btn" type="button" data-ctd-preset="timely">Timely (CFF Art. 6)</button>
+          <button class="preset-btn ctd-preset-btn active" type="button" data-ctd-preset="spontaneous">Late Spontaneous (CFF Art. 73)</button>
+          <button class="preset-btn ctd-preset-btn" type="button" data-ctd-preset="post-audit">Post-SAT Requerimiento</button>
         </div>
 
         <div class="toggle-row">
-          <button class="toggle-btn" id="toggleCtdPrimary">Timely Primary (O₁): NO</button>
-          <button class="toggle-btn active" id="toggleCtdRepaired">Repaired Before Audit: YES</button>
-          <button class="toggle-btn active" id="toggleCtdSpontaneous">Spontaneous Compliance: YES</button>
-          <button class="toggle-btn active" id="toggleCtdExemption">CFF Art. 73 Exemption: ON</button>
+          <button class="toggle-btn" type="button" id="toggleCtdPrimary">Timely Primary (O₁): NO</button>
+          <button class="toggle-btn active" type="button" id="toggleCtdRepaired">Repaired Before Audit: YES</button>
+          <button class="toggle-btn active" type="button" id="toggleCtdSpontaneous">Spontaneous Compliance: YES</button>
+          <button class="toggle-btn active" type="button" id="toggleCtdExemption">CFF Art. 73 Exemption: ON</button>
         </div>
 
         <div class="ctd-grid" id="ctdGrid"></div>
         <div class="bilattice-note" id="ctdNote"></div>
       </section>
 
-      <section class="card">
+      <section class="card" id="tcb">
+        <div class="card-header">
+          <span class="card-kicker">05 · Trusted Computing Base</span>
+          <span class="card-kicker">VerifyAxioms.lean</span>
+        </div>
         <h2>Kernel TCB Audit (<code>#print axioms</code>)</h2>
         <p class="desc">
           Verified via <code>lake env lean LeanLex/VerifyAxioms.lean</code> on Lean 4.36.0.
-          Only standard kernel axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>) or none —
-          zero <code>sorryAx</code>, zero <code>Lean.ofReduceBool</code>, zero <code>Lean.trustCompiler</code>.
+          Only standard kernel axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>) or none — zero <code>sorryAx</code>, zero <code>Lean.ofReduceBool</code>, zero <code>Lean.trustCompiler</code>.
         </p>
-        <div class="pill-row">
-          <span class="pill tcb-ok">sorryAx: 0</span>
-          <span class="pill tcb-ok">Lean.ofReduceBool: 0</span>
-          <span class="pill tcb-ok">Lean.trustCompiler: 0</span>
-          <span class="pill tcb-ok">Custom axioms: 0</span>
+        <div class="hero-pills">
+          <span class="meta-pill ok">sorryAx: 0</span>
+          <span class="meta-pill ok">Lean.ofReduceBool: 0</span>
+          <span class="meta-pill ok">Lean.trustCompiler: 0</span>
+          <span class="meta-pill ok">Custom axioms: 0</span>
         </div>
         <pre class="axiom-pre">'LeanLex.Belnap.non_explosion' does not depend on any axioms
 'LeanLex.Belnap.ex_falso_invalid' does not depend on any axioms
@@ -516,7 +1120,7 @@
       <span>lean-lex v1.1 · Copyright (c) 2026 santiberis · MIT License</span>
       <span>Exact mirror of LeanLex/Belnap.lean, Bitemporal.lean, Defeasible.lean, Cases.lean, CTD.lean &amp; NonVacuity.lean</span>
     </footer>
-  </div>
+  </main>
 
   <script>
     const DATES = [
@@ -560,7 +1164,9 @@
       ctdCompliedPrimary: false,
       ctdRepairedBeforeAudit: true,
       ctdSpontaneousCompliance: true,
-      ctdSpontaneousExemption: true
+      ctdSpontaneousExemption: true,
+      activePreset: null,
+      activeCtdPreset: "spontaneous"
     };
 
     function evalCTD(spontaneousExemption, compliedPrimary, repairedBeforeAudit, spontaneousCompliance) {
@@ -787,6 +1393,14 @@
           ? "15 días (Statutory Laguna)"
           : `${state.healingDays} días (${state.healingDays < 15 ? "< 15 minor" : "> 15 aggravated"})`;
 
+      document.querySelectorAll(".preset-btn[data-preset]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.preset === state.activePreset);
+      });
+
+      document.querySelectorAll(".ctd-preset-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.ctdPreset === state.activeCtdPreset);
+      });
+
       const lexBtn = document.getElementById("toggleLexSuperior");
       lexBtn.textContent = `Lex Superior: ${state.lexSuperior ? "ON" : "OFF (Raw Belnap)"}`;
       lexBtn.classList.toggle("active", state.lexSuperior);
@@ -1000,9 +1614,9 @@
           }
           return `
             <tr>
-              <td>${n.caseLabel}</td>
+              <td class="code-inline">${n.caseLabel}</td>
               <td><strong>${n.citation}</strong></td>
-              <td>${RANK_LABEL[n.rank]}</td>
+              <td class="code-inline">${RANK_LABEL[n.rank]}</td>
               <td class="code-inline">${fmtDate(n.publishedAt)} / ${fmtDate(n.effectiveFrom)}</td>
               <td class="code-inline">${n.predicate}</td>
               <td class="code-inline">${n.polarity ? "true" : "false"}</td>
@@ -1014,11 +1628,13 @@
 
     document.getElementById("knownSlider").addEventListener("input", (e) => {
       state.knownIdx = Number(e.target.value);
+      state.activePreset = null;
       render();
     });
 
     document.getElementById("validSlider").addEventListener("input", (e) => {
       state.validIdx = Number(e.target.value);
+      state.activePreset = null;
       render();
     });
 
@@ -1029,42 +1645,50 @@
 
     document.getElementById("toggleLexSuperior").addEventListener("click", () => {
       state.lexSuperior = !state.lexSuperior;
+      state.activePreset = null;
       render();
     });
 
     document.getElementById("toggleAnnulMode").addEventListener("click", () => {
       state.annulMode = state.annulMode === "exTunc" ? "exNunc" : "exTunc";
+      state.activePreset = null;
       render();
     });
 
     document.getElementById("toggleCure").addEventListener("click", () => {
       state.cureEnabled = !state.cureEnabled;
+      state.activePreset = null;
       render();
     });
 
     document.getElementById("toggleCtdPrimary").addEventListener("click", () => {
       state.ctdCompliedPrimary = !state.ctdCompliedPrimary;
+      state.activeCtdPreset = null;
       render();
     });
 
     document.getElementById("toggleCtdRepaired").addEventListener("click", () => {
       state.ctdRepairedBeforeAudit = !state.ctdRepairedBeforeAudit;
+      state.activeCtdPreset = null;
       render();
     });
 
     document.getElementById("toggleCtdSpontaneous").addEventListener("click", () => {
       state.ctdSpontaneousCompliance = !state.ctdSpontaneousCompliance;
+      state.activeCtdPreset = null;
       render();
     });
 
     document.getElementById("toggleCtdExemption").addEventListener("click", () => {
       state.ctdSpontaneousExemption = !state.ctdSpontaneousExemption;
+      state.activeCtdPreset = null;
       render();
     });
 
     document.querySelectorAll(".ctd-preset-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const p = btn.dataset.ctdPreset;
+        state.activeCtdPreset = p;
         if (p === "timely") {
           state.ctdCompliedPrimary = true;
           state.ctdRepairedBeforeAudit = true;
@@ -1085,9 +1709,10 @@
       });
     });
 
-    document.querySelectorAll(".preset-btn").forEach((btn) => {
+    document.querySelectorAll(".preset-btn[data-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const p = btn.dataset.preset;
+        state.activePreset = p;
         if (p === "rmf-conflict") {
           state.knownIdx = 6;
           state.validIdx = 6;
@@ -1113,6 +1738,19 @@
         document.getElementById("validSlider").value = String(state.validIdx);
         render();
       });
+    });
+
+    // Close Compendium switcher on outside click or Escape
+    const switcher = document.getElementById("compendiumSwitcher");
+    document.addEventListener("click", (e) => {
+      if (switcher && switcher.open && !switcher.contains(e.target)) {
+        switcher.open = false;
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && switcher && switcher.open) {
+        switcher.open = false;
+      }
     });
 
     render();
