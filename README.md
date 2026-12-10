@@ -145,4 +145,4 @@ grep -rnE '\b(sorry|admit|axiom|native_decide|unsafe|csimp|implemented_by)\b' Le
 
 ## License
 
-MIT License. Copyright (c) 2026 Santiago Beristain. See [`LICENSE`](LICENSE).
+MIT License. Copyright (c) 2026 santiberis. See [`LICENSE`](LICENSE).
