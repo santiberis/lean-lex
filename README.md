@@ -64,24 +64,24 @@
 import LeanLex.DSL
 
 def normRMF3137 : LegalNorm :=
-  legal_norm "rmf_2024_3_13_7"
-    cite "RMF 2024 Regla 3.13.7"
+  legal_norm "rmf_2026_3_13_7"
+    cite "RMF 2026 Regla 3.13.7"
     rank NormRank.administrativeRule
     spec 50
-    published 20231229
-    effective 20240101
+    published 20251228
+    effective 20260101
     asserts "resico_retroactive_expulsion_valid" := true
 
 def normSCJNExTunc : LegalNorm :=
-  legal_norm "scjn_ai_ex_tunc"
-    cite "SCJN Acción de Inconstitucionalidad — invalidez ex tunc"
+  legal_norm "scjn_ai_ex_tunc_penal"
+    cite "SCJN Acción de Inconstitucionalidad (materia penal, CPEUM Art. 105 último párr.) — invalidez ex tunc"
     rank NormRank.federalStatute
     spec 5
     published 20230101
     effective 20230101
     annulled 20240610
     mode AnnulmentMode.exTunc
-    asserts "disputed_sanction_enforceable" := true
+    asserts "disputed_penal_sanction_enforceable" := true
 
 def cureDOF20240915 : Cure :=
   retro_cure "dof_trans_benefit" cured 20240915 retroactive_from 20240101
@@ -91,14 +91,14 @@ def cureDOF20240915 : Cure :=
 
 ## Four Grounded Mexican Legal Case Studies
 
-1. **SAT RMF Regla 3.13.7 vs. LISR Art. 113-E & CPEUM Art. 31 fr. IV** (`LeanLex/Cases.lean`)
+1. **SAT RMF 2026 Regla 3.13.7 vs. LISR Art. 113-E & CPEUM Art. 31 fr. IV** (`LeanLex/Cases.lean`)
    - Raw corpus (`evalPredicateRaw`) evaluates `"resico_retroactive_expulsion_valid"` to **`Belnap.both`** (explicit paraconsistent conflict).
-   - Defeasible evaluation (`evalPredicate`) applies *lex superior* so `"CPEUM Art. 31, fracción IV"` and `"LISR Art. 113-E"` defeat `"RMF 2024 Regla 3.13.7"`, resolving cleanly to **`Belnap.falseVal`**.
+   - Defeasible evaluation (`evalPredicate`) applies *lex superior* so `"CPEUM Art. 31, fracción IV"` and `"LISR Art. 113-E"` defeat `"RMF 2026 Regla 3.13.7"`, resolving cleanly to **`Belnap.falseVal`**.
    - Unrelated tax obligations (`"CFF Art. 29-A"` / `"cfdi_uuid_required"`) remain **`Belnap.trueVal`** under both raw and defeasible evaluation (non-explosion).
 
-2. **SCJN *Ex Tunc* vs. *Ex Nunc* Invalidation & DOF Retrospective Transitional Cure** (`LeanLex/Cases.lean`)
+2. **SCJN *Ex Tunc* (*Materia Penal*, CPEUM Art. 105 último párr.) vs. *Ex Nunc* Invalidation & DOF Retrospective Transitional Cure** (`LeanLex/Cases.lean`)
    - Before the `2024-06-10` ruling (`knownAt = 20240501`, `validAt = 20240301`), both norms are active (`Belnap.trueVal`).
-   - After the ruling (`knownAt = 20240615`), `exTunc` retroactively erases `validAt = 20240301` (`Belnap.neither`), while `exNunc` preserves `validAt = 20240301` (`Belnap.trueVal`) and invalidates `validAt = 20240701` (`Belnap.neither`).
+   - After the ruling (`knownAt = 20240615`), `exTunc` (applicable in *materia penal* under `CPEUM Art. 105`, last paragraph) retroactively erases `validAt = 20240301` (`Belnap.neither`), while `exNunc` preserves `validAt = 20240301` (`Belnap.trueVal`) and invalidates `validAt = 20240701` (`Belnap.neither`).
    - A DOF transitional cure published on `2024-09-15` flips historical date `validAt = 20240601` from `Belnap.neither` (at `knownAt = 20240901`) to `Belnap.trueVal` (at `knownAt = 20240920`).
 
 3. **MX CPF Art. 289 (`x = 15 días` Boundary Gap)** (`LeanLex/Cases.lean`)
@@ -108,8 +108,8 @@ def cureDOF20240915 : Cure :=
 
 4. **CFF Art. 17-A, Art. 21, Art. 73 & Art. 81/82 — Contrary-to-Duty Reparation Chain** (`LeanLex/CTD.lean`)
    - Models the reparation chain `O₁ (CFF Art. 6 timely payment) ⊗ O₂ (CFF Art. 17-A actualización + Art. 21 recargos) ⊗ O₃ (CFF Art. 81/82 multas)`.
-   - `reparation_paid_discharges_reparation` proves that paying the reparation (`repairedBeforeAudit = true`) discharges `reparationOwed = false`.
-   - `cff_art73_spontaneous_defeats_multa` proves that late payment repaired spontaneously **before** SAT *requerimiento* (*cumplimiento espontáneo*, `CFF Art. 73`) discharges *actualización + recargos* (`O₂ = false`, already paid) and formally **defeats** *multas* (`O₃ = false`), whereas an unrepaired late payment **after** SAT *requerimiento* activates all three (`O₁ = true`, `O₂ = true`, `O₃ = true`).
+   - `reparation_paid_discharges_reparation` proves that paying in full (`repairedBeforeAudit = true`) discharges `reparationOwed = false` (and `evalCTD` simultaneously discharges `primaryOwed = false`).
+   - `cff_art73_spontaneous_defeats_multa` proves that late payment repaired spontaneously **before** SAT *requerimiento* (*cumplimiento espontáneo*, `CFF Art. 73`) discharges both principal (`O₁ = false`) and *actualización + recargos* (`O₂ = false`) and formally **defeats** *multas* (`O₃ = false`), whereas an unrepaired late payment **after** SAT *requerimiento* activates all three (`O₁ = true`, `O₂ = true`, `O₃ = true`).
    - `chisholm_non_explosion` proves structural non-explosion of the 4-valued encoding: an unrepaired violation triggers `O₂ = true` without producing `Belnap.both` and leaves unrelated predicates at `Belnap.neither`.
 
 ---

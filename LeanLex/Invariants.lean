@@ -12,7 +12,8 @@ configurations:
 
 1. **CTD State-Space Invariants (`evalCTD`)**:
    - Exhaustive elimination of unreachable obligation vectors (`(false, true, _)`,
-     `(false, _, true)`, `(true, true, false)`).
+     `(true, false, _)`, `(_, true, false)`), while preserving the realistic post-requerimiento
+     paid-principal/unpaid-fine state `(false, false, true)`.
    - Mutual exclusion between completed reparation (`repairedBeforeAudit = true`) and
      outstanding reparation (`reparationOwed = true`).
    - Exact characterization of sanction activation (`ctd_sanction_iff_unexcused_violation`)
@@ -52,13 +53,18 @@ theorem ctd_repaired_and_reparation_mutually_exclusive :
   cases hOwed
 
 /-- Universal state-space impossibility invariant for `evalCTD`:
-    1. No state has `primaryOwed = false` while `reparationOwed = true` or `sanctionOwed = true`.
-    2. No state has `reparationOwed = true` while `sanctionOwed = false` (an unpaid
-       reparation can never defeat the tertiary sanction). -/
+    1. No state has `primaryOwed = false` while `reparationOwed = true` (paying in full
+       discharges both principal and reparation together).
+    2. No state has `primaryOwed = true` while `reparationOwed = false` (an unpaid
+       primary violation always keeps reparation active).
+    3. No state has `reparationOwed = true` while `sanctionOwed = false` (an unpaid
+       reparation can never defeat the tertiary sanction).
+    Note: `(false, false, true)` IS reachable when late payment is made non-spontaneously
+    (principal and actualización/recargos are discharged, while the administrative fine remains owed). -/
 theorem ctd_unreachable_states_impossible :
     ∀ (chain : ObligationChain) (st : ComplianceState),
-      ¬ ((evalCTD chain st).primaryOwed = false ∧
-          ((evalCTD chain st).reparationOwed = true ∨ (evalCTD chain st).sanctionOwed = true)) ∧
+      ¬ ((evalCTD chain st).primaryOwed = false ∧ (evalCTD chain st).reparationOwed = true) ∧
+      ¬ ((evalCTD chain st).primaryOwed = true ∧ (evalCTD chain st).reparationOwed = false) ∧
       ¬ ((evalCTD chain st).reparationOwed = true ∧ (evalCTD chain st).sanctionOwed = false) := by
   intro chain st
   unfold evalCTD

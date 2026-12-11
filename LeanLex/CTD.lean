@@ -48,9 +48,12 @@ structure ActiveObligations where
   deriving DecidableEq, Repr, BEq
 
 /-- Evaluates a CTD reparation chain `O₁ ⊗ O₂ ⊗ O₃` under `st`:
-    - If `compliedPrimary = true`, all downstream obligations remain inactive.
-    - If `compliedPrimary = false`, `O₁` is violated; `O₂` (`reparationOwed`) is active
-      until discharged by paying the reparation (`repairedBeforeAudit = true`).
+    - If `compliedPrimary = true`, all obligations remain inactive.
+    - If `compliedPrimary = false` and `repairedBeforeAudit = true`, full late payment
+      discharges BOTH the unpaid primary principal (`primaryOwed = false`) and the
+      secondary reparation duty (`reparationOwed = false`).
+    - If `compliedPrimary = false` and `repairedBeforeAudit = false`, both `primaryOwed`
+      and `reparationOwed` remain active (`true`).
     - `O₃` (`sanctionOwed`) activates unless defeated by statutory spontaneous compliance
       (`spontaneousExemption && repairedBeforeAudit && spontaneousCompliance`). -/
 def evalCTD (chain : ObligationChain) (st : ComplianceState) : ActiveObligations :=
@@ -59,7 +62,7 @@ def evalCTD (chain : ObligationChain) (st : ComplianceState) : ActiveObligations
   else
     let sanctionDefeated :=
       chain.spontaneousExemption && st.repairedBeforeAudit && st.spontaneousCompliance
-    { primaryOwed := true
+    { primaryOwed := !st.repairedBeforeAudit
       reparationOwed := !st.repairedBeforeAudit
       sanctionOwed := !sanctionDefeated }
 
@@ -108,14 +111,16 @@ theorem reparation_paid_discharges_reparation :
   unfold evalCTD
   cases hComp : st.compliedPrimary <;> simp [hRep]
 
-/-- Statutory spontaneous-compliance exemption: paying the reparation spontaneously before audit
-    discharges `reparationOwed` (`O₂ = false`) and defeats the tertiary sanction (`O₃ = false`). -/
+/-- Statutory spontaneous-compliance exemption: paying principal + reparation spontaneously
+    before audit discharges `primaryOwed` (`O₁ = false`), discharges `reparationOwed`
+    (`O₂ = false`), and defeats the tertiary sanction (`O₃ = false`). -/
 theorem spontaneous_exemption_defeats_sanction :
     ∀ (chain : ObligationChain) (st : ComplianceState),
       chain.spontaneousExemption = true →
       st.compliedPrimary = false →
       st.repairedBeforeAudit = true →
       st.spontaneousCompliance = true →
+      (evalCTD chain st).primaryOwed = false ∧
       (evalCTD chain st).reparationOwed = false ∧
       (evalCTD chain st).sanctionOwed = false := by
   intro chain st hEx hViol hRep hSpont
@@ -207,12 +212,13 @@ def cffStateTimely : ComplianceState := {
 
 /-- Mexican fiscal CTD theorem (`CFF Art. 73`):
     1. Late payment repaired spontaneously BEFORE SAT *requerimiento* (*cumplimiento espontáneo*)
-       discharges *actualización + recargos* (`O₂ = false`, already paid) and formally defeats
-       *multas* (`O₃ = false`, `CFF Art. 81/82` defeated by `Art. 73`).
+       discharges both the principal tax (`O₁ = false`, paid in full) and *actualización + recargos*
+       (`O₂ = false`, already paid), and formally defeats *multas* (`O₃ = false`, `CFF Art. 81/82`
+       defeated by `Art. 73`).
     2. Unrepaired late payment AFTER SAT *requerimiento* activates all three obligations
        (`O₁ = true`, `O₂ = true`, `O₃ = true`). -/
 theorem cff_art73_spontaneous_defeats_multa :
-    ((evalCTD cffTaxChain cffStateSpontaneousLate).primaryOwed = true ∧
+    ((evalCTD cffTaxChain cffStateSpontaneousLate).primaryOwed = false ∧
      (evalCTD cffTaxChain cffStateSpontaneousLate).reparationOwed = false ∧
      (evalCTD cffTaxChain cffStateSpontaneousLate).sanctionOwed = false) ∧
     ((evalCTD cffTaxChain cffStatePostRequerimiento).primaryOwed = true ∧

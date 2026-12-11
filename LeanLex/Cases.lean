@@ -44,12 +44,12 @@ def normLISR113E : LegalNorm :=
     asserts "resico_retroactive_expulsion_valid" := false
 
 def normRMF3137 : LegalNorm :=
-  legal_norm "rmf_2024_3_13_7"
-    cite "RMF 2024 Regla 3.13.7"
+  legal_norm "rmf_2026_3_13_7"
+    cite "RMF 2026 Regla 3.13.7"
     rank NormRank.administrativeRule
     spec 50
-    published 20231229
-    effective 20240101
+    published 20251228
+    effective 20260101
     asserts "resico_retroactive_expulsion_valid" := true
 
 def normCFF29A : LegalNorm :=
@@ -64,39 +64,41 @@ def normCFF29A : LegalNorm :=
 def case1Corpus : List LegalNorm :=
   [normCPEUM31IV, normLISR113E, normRMF3137, normCFF29A]
 
-/-- Without defeasible hierarchy resolution, the live 2024 corpus contains a genuine
-    paraconsistent conflict (`Belnap.both`) between RMF 3.13.7 and CPEUM/LISR. -/
+/-- Without defeasible hierarchy resolution, the live 2026 corpus contains a genuine
+    paraconsistent conflict (`Belnap.both`) between RMF 2026 Regla 3.13.7 and CPEUM/LISR. -/
 theorem case1_raw_corpus_is_paraconsistent_conflict :
-    evalPredicateRaw case1Corpus [] 20240615 20240615 "resico_retroactive_expulsion_valid" =
+    evalPredicateRaw case1Corpus [] 20260615 20260615 "resico_retroactive_expulsion_valid" =
       Belnap.both := by
   decide
 
-/-- Under *lex superior*, CPEUM Art. 31 fr. IV and LISR Art. 113-E defeat RMF Regla 3.13.7,
+/-- Under *lex superior*, CPEUM Art. 31 fr. IV and LISR Art. 113-E defeat RMF 2026 Regla 3.13.7,
     resolving the conflict cleanly to `Belnap.falseVal`. -/
 theorem case1_lex_superior_defeats_rmf :
-    evalPredicate case1Corpus [] 20240615 20240615 "resico_retroactive_expulsion_valid" =
+    evalPredicate case1Corpus [] 20260615 20260615 "resico_retroactive_expulsion_valid" =
       Belnap.falseVal := by
   decide
 
 /-- Non-explosion in action: the RESICO conflict leaves unrelated CFDI rules completely intact,
     both in the raw paraconsistent corpus and after defeasible resolution. -/
 theorem case1_unrelated_cfdi_rule_uncorrupted :
-    evalPredicateRaw case1Corpus [] 20240615 20240615 "cfdi_uuid_required" = Belnap.trueVal ∧
-    evalPredicate case1Corpus [] 20240615 20240615 "cfdi_uuid_required" = Belnap.trueVal := by
+    evalPredicateRaw case1Corpus [] 20260615 20260615 "cfdi_uuid_required" = Belnap.trueVal ∧
+    evalPredicate case1Corpus [] 20260615 20260615 "cfdi_uuid_required" = Belnap.trueVal := by
   decide
 
-/-! ## Case 2: SCJN Ex Tunc vs. Ex Nunc Invalidation & DOF Retrospective Transitional Cure -/
+/-! ## Case 2: SCJN Ex Tunc (Materia Penal, CPEUM Art. 105) vs. Ex Nunc & DOF Retrospective Cure -/
 
+/-- Under `CPEUM Art. 105` (last paragraph), SCJN invalidation in an *Acción de Inconstitucionalidad*
+    only has retroactive (`ex tunc`) effects in criminal matters (*materia penal*). -/
 def normSCJNExTunc : LegalNorm :=
-  legal_norm "scjn_ai_ex_tunc"
-    cite "SCJN Acción de Inconstitucionalidad — invalidez ex tunc"
+  legal_norm "scjn_ai_ex_tunc_penal"
+    cite "SCJN Acción de Inconstitucionalidad (materia penal, CPEUM Art. 105 último párr.) — invalidez ex tunc"
     rank NormRank.federalStatute
     spec 5
     published 20230101
     effective 20230101
     annulled 20240610
     mode AnnulmentMode.exTunc
-    asserts "disputed_sanction_enforceable" := true
+    asserts "disputed_penal_sanction_enforceable" := true
 
 def normSCJNExNunc : LegalNorm :=
   legal_norm "scjn_ai_ex_nunc"
@@ -124,16 +126,16 @@ def cureDOF20240915 : Cure :=
 def case2Corpus : List LegalNorm :=
   [normSCJNExTunc, normSCJNExNunc, normDOFTransitional]
 
-/-- Before the SCJN ruling (`knownAt = 20240501`), the sanction norm is active for `validAt = 20240301`. -/
+/-- Before the SCJN ruling (`knownAt = 20240501`), the penal sanction norm is active for `validAt = 20240301`. -/
 theorem case2_ex_tunc_before_ruling_active :
-    evalPredicate case2Corpus [cureDOF20240915] 20240501 20240301 "disputed_sanction_enforceable" =
+    evalPredicate case2Corpus [cureDOF20240915] 20240501 20240301 "disputed_penal_sanction_enforceable" =
       Belnap.trueVal := by
   decide
 
-/-- After the SCJN `ex tunc` ruling (`knownAt = 20240615`), the past date `validAt = 20240301`
-    is retroactively erased (`Belnap.neither`). -/
+/-- After the SCJN `ex tunc` ruling in *materia penal* (`CPEUM Art. 105` last paragraph, `knownAt = 20240615`),
+    the past date `validAt = 20240301` is retroactively erased (`Belnap.neither`). -/
 theorem case2_ex_tunc_after_ruling_erases_past :
-    evalPredicate case2Corpus [cureDOF20240915] 20240615 20240301 "disputed_sanction_enforceable" =
+    evalPredicate case2Corpus [cureDOF20240915] 20240615 20240301 "disputed_penal_sanction_enforceable" =
       Belnap.neither := by
   decide
 

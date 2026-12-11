@@ -203,10 +203,13 @@ theorem nonvacuity_cff_art73_spontaneous_defeats_multa :
       stSpont.spontaneousCompliance = true ∧
       stPost.compliedPrimary = false ∧
       stPost.repairedBeforeAudit = false ∧
+      (evalCTD chain stTimely).primaryOwed = false ∧
       (evalCTD chain stTimely).reparationOwed = false ∧
       (evalCTD chain stTimely).sanctionOwed = false ∧
+      (evalCTD chain stSpont).primaryOwed = false ∧
       (evalCTD chain stSpont).reparationOwed = false ∧
       (evalCTD chain stSpont).sanctionOwed = false ∧
+      (evalCTD chain stPost).primaryOwed = true ∧
       (evalCTD chain stPost).reparationOwed = true ∧
       (evalCTD chain stPost).sanctionOwed = true := by
   have hTimely := primary_compliance_avoids_reparation cffTaxChain cffStateTimely rfl
@@ -214,6 +217,6 @@ theorem nonvacuity_cff_art73_spontaneous_defeats_multa :
   have hPost := post_audit_activates_full_chain cffTaxChain cffStatePostRequerimiento rfl rfl
   exact ⟨cffTaxChain, cffStateTimely, cffStateSpontaneousLate, cffStatePostRequerimiento,
     rfl, rfl, rfl, rfl, rfl, rfl, rfl,
-    hTimely.2.1, hTimely.2.2, hSpont.1, hSpont.2, hPost.2.1, hPost.2.2⟩
+    hTimely.1, hTimely.2.1, hTimely.2.2, hSpont.1, hSpont.2.1, hSpont.2.2, hPost.1, hPost.2.1, hPost.2.2⟩
 
 end LeanLex.NonVacuity

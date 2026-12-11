@@ -968,7 +968,7 @@
         </p>
 
         <div class="preset-row">
-          <button class="preset-btn" type="button" data-preset="rmf-conflict">RMF 2024 Conflict</button>
+          <button class="preset-btn" type="button" data-preset="rmf-conflict">RMF 2026 Conflict</button>
           <button class="preset-btn" type="button" data-preset="scjn-before">Before SCJN Ruling</button>
           <button class="preset-btn" type="button" data-preset="scjn-after-past">After SCJN (Past Act)</button>
           <button class="preset-btn" type="button" data-preset="dof-pre-cure">Pre-DOF Cure</button>
@@ -978,22 +978,22 @@
         <div class="control-group">
           <div class="control-label">
             <span>Knowledge Clock (<code>knownAt</code> — DOF / Court Date)</span>
-            <span class="date-readout" id="knownReadout">2024-06-15</span>
+            <span class="date-readout" id="knownReadout">2026-06-15</span>
           </div>
-          <input type="range" id="knownSlider" min="0" max="11" step="1" value="6" aria-label="Knowledge clock date" />
+          <input type="range" id="knownSlider" min="0" max="12" step="1" value="12" aria-label="Knowledge clock date" />
           <div class="ticks">
-            <span>2023-01</span><span>2024-01</span><span>2024-06-10 SCJN</span><span>2024-09-15 Cure</span><span>2025-01</span>
+            <span>2023-01</span><span>2024-06-10 SCJN</span><span>2024-09-15 Cure</span><span>2025-01</span><span>2026-06</span>
           </div>
         </div>
 
         <div class="control-group">
           <div class="control-label">
             <span>Valid-Time Clock (<code>validAt</code> — Legal Effect Date)</span>
-            <span class="date-readout" id="validReadout">2024-06-15</span>
+            <span class="date-readout" id="validReadout">2026-06-15</span>
           </div>
-          <input type="range" id="validSlider" min="0" max="11" step="1" value="6" aria-label="Valid-time clock date" />
+          <input type="range" id="validSlider" min="0" max="12" step="1" value="12" aria-label="Valid-time clock date" />
           <div class="ticks">
-            <span>2023-01</span><span>2024-01</span><span>2024-06-10</span><span>2024-09</span><span>2025-01</span>
+            <span>2023-01</span><span>2024-06-10</span><span>2024-09</span><span>2025-01</span><span>2026-06</span>
           </div>
         </div>
 
@@ -1150,7 +1150,8 @@
       { n: 20240901, label: "2024-09-01" },
       { n: 20240920, label: "2024-09-20" },
       { n: 20250101, label: "2025-01-01" },
-      { n: 20250601, label: "2025-06-01" }
+      { n: 20250601, label: "2025-06-01" },
+      { n: 20260615, label: "2026-06-15" }
     ];
 
     const RANK_LEVEL = {
@@ -1170,8 +1171,8 @@
     };
 
     const state = {
-      knownIdx: 6,
-      validIdx: 6,
+      knownIdx: 12,
+      validIdx: 12,
       healingDays: 15,
       lexSuperior: true,
       annulMode: "exTunc",
@@ -1191,7 +1192,7 @@
       const sanctionDefeated =
         spontaneousExemption && repairedBeforeAudit && spontaneousCompliance;
       return {
-        primaryOwed: true,
+        primaryOwed: !repairedBeforeAudit,
         reparationOwed: !repairedBeforeAudit,
         sanctionOwed: !sanctionDefeated
       };
@@ -1285,12 +1286,12 @@
         },
         {
           caseLabel: "Case 1",
-          id: "rmf_2024_3_13_7",
-          citation: "RMF 2024 Regla 3.13.7",
+          id: "rmf_2026_3_13_7",
+          citation: "RMF 2026 Regla 3.13.7",
           rank: "administrativeRule",
           specificity: 50,
-          publishedAt: 20231229,
-          effectiveFrom: 20240101,
+          publishedAt: 20251228,
+          effectiveFrom: 20260101,
           effectiveUntil: null,
           annulledAt: null,
           annulmentMode: "exNunc",
@@ -1314,7 +1315,7 @@
         {
           caseLabel: "Case 2",
           id: "scjn_ai_norm",
-          citation: `SCJN AI (${state.annulMode === "exTunc" ? "ex tunc" : "ex nunc"} @ 2024-06-10)`,
+          citation: `SCJN AI (${state.annulMode === "exTunc" ? "materia penal, CPEUM Art. 105 último párr., ex tunc" : "ex nunc"} @ 2024-06-10)`,
           rank: "federalStatute",
           specificity: 5,
           publishedAt: 20230101,
@@ -1322,7 +1323,7 @@
           effectiveUntil: null,
           annulledAt: 20240610,
           annulmentMode: state.annulMode,
-          predicate: "scjn_disputed_norm_enforceable",
+          predicate: state.annulMode === "exTunc" ? "disputed_penal_sanction_enforceable" : "disputed_fee_enforceable",
           polarity: true
         },
         {
@@ -1432,8 +1433,11 @@
       const cfdiVal = evalPredicate(
         corpus, cures, known.n, valid.n, "cfdi_uuid_required", state.lexSuperior
       );
+      const scjnPred = state.annulMode === "exTunc"
+        ? "disputed_penal_sanction_enforceable"
+        : "disputed_fee_enforceable";
       const scjnVal = evalPredicate(
-        corpus, cures, known.n, valid.n, "scjn_disputed_norm_enforceable", state.lexSuperior
+        corpus, cures, known.n, valid.n, scjnPred, state.lexSuperior
       );
       const dofVal = evalPredicate(
         corpus, cures, known.n, valid.n, "transitional_benefit_valid", state.lexSuperior
@@ -1461,14 +1465,14 @@
           reason: "Non-explosion: stays consistent even when RESICO is Belnap.both."
         },
         {
-          title: `Case 2a · SCJN (${state.annulMode})`,
-          pred: "scjn_disputed_norm_enforceable",
+          title: `Case 2a · SCJN (${state.annulMode === "exTunc" ? "exTunc · materia penal" : "exNunc"})`,
+          pred: scjnPred,
           val: scjnVal,
           reason:
             known.n < 20240610
               ? "Knowledge clock is before SCJN ruling (2024-06-10); annulment not yet known."
               : state.annulMode === "exTunc"
-              ? "Ex tunc erases all validAt dates (including past acts < 2024-06-10)."
+              ? "Ex tunc (CPEUM Art. 105 last para., materia penal only) erases all validAt dates including past acts < 2024-06-10."
               : valid.n < 20240610
               ? "Ex nunc preserves past acts (validAt < 2024-06-10)."
               : "Ex nunc blocks prospective acts (validAt >= 2024-06-10)."
@@ -1559,8 +1563,10 @@
           pred: "CFF Art. 6 (pago oportuno)",
           owed: ctdRes.primaryOwed,
           reason: ctdRes.primaryOwed
-            ? "Primary deadline missed: underlying tax principal remains owed."
-            : "Timely compliance satisfied; no unpaid primary duty."
+            ? "Primary deadline missed and unpaid: underlying tax principal remains owed."
+            : state.ctdCompliedPrimary
+            ? "Timely compliance satisfied; no unpaid primary duty."
+            : "Discharged: full late payment before audit clears principal tax owed."
         },
         {
           title: "O₂ · Reparation Duty",
@@ -1602,7 +1608,10 @@
           "primary_compliance_avoids_reparation: O₁ satisfied -> O₂ = false, O₃ = false.";
       } else if (!ctdRes.sanctionOwed) {
         ctdNoteEl.textContent =
-          "cff_art73_spontaneous_defeats_multa + reparation_paid_discharges_reparation: O₁ violated, reparation paid spontaneously before SAT requerimiento -> O₂ = false (discharged), O₃ (multa) = false (defeated by CFF Art. 73).";
+          "cff_art73_spontaneous_defeats_multa + spontaneous_exemption_defeats_sanction: O₁ violated, full payment made spontaneously before SAT requerimiento -> O₁ = false (principal discharged), O₂ = false (reparation discharged), O₃ (multa) = false (defeated by CFF Art. 73).";
+      } else if (!ctdRes.primaryOwed) {
+        ctdNoteEl.textContent =
+          "Non-spontaneous full payment: O₁ = false (principal discharged), O₂ = false (reparation discharged), O₃ (multa) = true (CFF Art. 73 exemption did not fire).";
       } else {
         ctdNoteEl.textContent =
           "post_audit_activates_full_chain + chisholm_non_explosion: Post-requerimiento violation -> O₁ = true, O₂ = true, O₃ = true, zero Belnap.both conflicts, unrelated sanctions = neither.";
@@ -1729,8 +1738,8 @@
         const p = btn.dataset.preset;
         state.activePreset = p;
         if (p === "rmf-conflict") {
-          state.knownIdx = 6;
-          state.validIdx = 6;
+          state.knownIdx = 12;
+          state.validIdx = 12;
           state.lexSuperior = false;
         } else if (p === "scjn-before") {
           state.knownIdx = 5;
