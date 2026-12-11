@@ -2,15 +2,16 @@
 
 **A Lightweight, Zero-Mathlib Propositional Kernel for Paraconsistent, Bitemporal, Defeasible & Contrary-to-Duty Legal Rules in Lean 4 (Zero `sorry`, Zero `native_decide`).**
 
-`lean-lex` is a compact, self-contained Lean 4 propositional kernel (no Mathlib, no external dependencies) illustrating five structural design patterns for encoding statutory rules:
+`lean-lex` is a compact, self-contained Lean 4 propositional kernel (no Mathlib, no external dependencies) illustrating six structural design patterns for encoding statutory rules:
 
 1. **Paraconsistent conflict isolation (`Belnap`).** In classical Lean `Prop`, a single contradiction (`A ∧ ¬A`) derives arbitrary false conclusions (*ex falso quodlibet*). `lean-lex` embeds **Belnap-Dunn 4-valued logic (FDE / LP)** over predicate valuations so conflicting norms evaluate to `Belnap.both` and remain isolated without corrupting unrelated predicates.
 2. **Two-clock bitemporality (`knownAt` × `validAt`).** A norm's active status depends jointly on **knowledge / promulgation time (`knownAt`)** and **valid / legal-effect time (`validAt`)**, supporting `ex tunc` vs. `ex nunc` invalidation and retrospective transitional cures bounded by `effectiveUntil` (`cure_respects_effective_until`).
 3. **Ordered Contrary-to-Duty (CTD) reparation chains (`O₁ ⊗ O₂ ⊗ O₃`).** Inspired by Guido Governatori's Defeasible Deontic Logic reparation operator, `evalCTD` models ordered reparation chains where violating a primary duty activates reparation until discharged (`reparation_paid_discharges_reparation`), grounded in Mexico's `CFF Art. 17-A`, `Art. 21`, `Art. 73` (*cumplimiento espontáneo*), and `Art. 81/82`. *Note:* `lean-lex` does **not** claim to solve Chisholm's paradox philosophically in modal deontic logic; `chisholm_non_explosion` proves structural non-explosion of the 4-valued propositional encoding (`ctdToBelnap` never produces `Belnap.both` and leaves unrelated predicates at `Belnap.neither`).
 4. **Explicit non-vacuity witnesses (`False → P` check).** `LeanLex/NonVacuity.lean` proves concrete existential witnesses for each major universal theorem's hypothesis bundle, certifying joint satisfiability and non-triviality.
-5. **Embedded Lean 4 macro DSL.** `LeanLex/DSL.lean` provides `syntax` + `macro_rules` elaborating directly into kernel-checked `LegalNorm` and `Cure` values.
+5. **Inductive corpus & multi-state invariants (`Invariants`).** `LeanLex/Invariants.lean` proves 13 structural-induction and universal state-space invariant theorems over arbitrary `List LegalNorm`, arbitrary `List Cure`, and all `ObligationChain × ComplianceState` configurations (`foldBelnap_append`, `foldBelnap_never_both_when_uniform_polarity`, `constitutional_dominates_arbitrary_lower_corpus`, `corpus_isolation_arbitrary_list`, `corpus_unpromulgated_is_gap`, and exact CTD reachability/impossibility laws).
+6. **Embedded Lean 4 macro DSL.** `LeanLex/DSL.lean` provides `syntax` + `macro_rules` elaborating directly into kernel-checked `LegalNorm` and `Cure` values.
 
-- **53 kernel-checked theorems** across 7 library modules (+ `#print axioms` TCB audit script)
+- **66 kernel-checked theorems** across 8 library modules (+ `#print axioms` TCB audit script)
 - **Toolchain**: `leanprover/lean4:v4.36.0` (zero Mathlib, zero external dependencies)
 - **Zero red flags**: 0 `sorry`, 0 `admit`, 0 `axiom`, 0 `native_decide`, 0 `unsafe`, 0 `@[csimp]`, 0 `@[implemented_by]`
 - **Interactive Explorer**: open [`docs/index.html`](docs/index.html) (single-file, zero dependencies)
@@ -35,8 +36,8 @@
 | **Bitemporality (`knownAt` × `validAt`)** | Not built-in | Single-clock scope/date versioning | Temporal extensions | **Two-clock `isActiveAt`** with `exTunc`, `exNunc`, and `effectiveUntil`-bounded `Cure` |
 | **Defeasible hierarchy** | Manual | Default logic (`exception`) | Defeasible rules | **Lexicographic `lex superior > lex specialis > lex posterior`** |
 | **Contrary-to-Duty (`O₁ ⊗ O₂ ⊗ O₃`)** | Chisholm's Paradox in SDL | Manual exception branching | Deontic obligations | **Boolean CTD chain (`evalCTD`) with reparation discharge & `CFF Art. 73` model** |
-| **Non-vacuity & TCB audit** | Rarely audited | N/A | N/A | **6 explicit `∃` non-vacuity witnesses + `#print axioms` audit** |
-| **Kernel-verified theorems** | Yes (classical only) | Partial (F* / Coq backends for selected properties) | External model checking / SMT | **53 theorems checked directly by Lean 4.36.0 kernel (zero Mathlib)** |
+| **Non-vacuity & invariants** | Rarely audited | N/A | N/A | **13 inductive/state-space invariants + 6 `∃` non-vacuity witnesses + `#print axioms` audit** |
+| **Kernel-verified theorems** | Yes (classical only) | Partial (F* / Coq backends for selected properties) | External model checking / SMT | **66 theorems checked directly by Lean 4.36.0 kernel (zero Mathlib)** |
 | **Legal DSL** | None (raw Lean) | Literate programming DSL | Controlled natural language DSL | **Native Lean 4 `syntax` + `macro_rules` DSL** |
 
 ---
@@ -52,7 +53,8 @@
 | [`LeanLex/Cases.lean`](LeanLex/Cases.lean) | 3 grounded Mexican legal case studies written in the DSL | 11 | SAT RMF vs. LISR/CPEUM, SCJN `ex tunc`/`ex nunc` + DOF cure, CPF Art. 289 (`x = 15 días` gap) |
 | [`LeanLex/CTD.lean`](LeanLex/CTD.lean) | Contrary-to-Duty reparation chains (`O₁ ⊗ O₂ ⊗ O₃`), reparation discharge & `CFF Art. 73` case study | 8 | `primary_compliance_avoids_reparation`, `violation_triggers_reparation_chain`, `reparation_paid_discharges_reparation`, `spontaneous_exemption_defeats_sanction`, `post_audit_activates_full_chain`, `chisholm_non_explosion`, `cff_art73_spontaneous_defeats_multa`, `cff_timely_payment_clears_chain` |
 | [`LeanLex/NonVacuity.lean`](LeanLex/NonVacuity.lean) | Explicit existential (`∃`) non-vacuity & non-triviality witnesses for every major universal theorem | 6 | `nonvacuity_ex_tunc_erases_past`, `nonvacuity_ex_nunc_preserves_past`, `nonvacuity_retrospective_cure_flips_history_general`, `nonvacuity_lex_superior_resolves_conflict`, `nonvacuity_equal_rank_conflict_is_paraconsistent`, `nonvacuity_cff_art73_spontaneous_defeats_multa` |
-| [`LeanLex/VerifyAxioms.lean`](LeanLex/VerifyAxioms.lean) | Machine-checked `#print axioms` TCB audit script | — | Audits all 10 headline theorems directly in the Lean 4.36.0 kernel |
+| [`LeanLex/Invariants.lean`](LeanLex/Invariants.lean) | Structural-induction corpus theorems (`List LegalNorm`, `List Cure`) & universal CTD state-space invariants | 13 | `ctd_repaired_and_reparation_mutually_exclusive`, `ctd_unreachable_states_impossible`, `ctd_reparation_implies_unrepaired_violation`, `ctd_sanction_requires_unrepaired_when_spontaneous`, `ctd_sanction_iff_unexcused_violation`, `foldBelnap_append`, `foldBelnap_uniform_polarity_nonempty`, `foldBelnap_never_both_when_uniform_polarity`, `constitutional_dominates_arbitrary_lower_corpus`, `corpus_isolation_arbitrary_list`, `corpus_uniform_polarity_never_conflicts`, `bitemporal_cure_never_violates_publication_order`, `corpus_unpromulgated_is_gap` |
+| [`LeanLex/VerifyAxioms.lean`](LeanLex/VerifyAxioms.lean) | Machine-checked `#print axioms` TCB audit script | — | Audits all 25 headline & invariant theorems directly in the Lean 4.36.0 kernel |
 
 ---
 
@@ -129,6 +131,19 @@ Running `lake env lean LeanLex/VerifyAxioms.lean` produces the following verbati
 'LeanLex.reparation_paid_discharges_reparation' depends on axioms: [propext]
 'LeanLex.chisholm_non_explosion' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LeanLex.cff_art73_spontaneous_defeats_multa' does not depend on any axioms
+'LeanLex.ctd_repaired_and_reparation_mutually_exclusive' depends on axioms: [propext]
+'LeanLex.ctd_unreachable_states_impossible' depends on axioms: [propext]
+'LeanLex.ctd_reparation_implies_unrepaired_violation' depends on axioms: [propext]
+'LeanLex.ctd_sanction_requires_unrepaired_when_spontaneous' depends on axioms: [propext]
+'LeanLex.ctd_sanction_iff_unexcused_violation' depends on axioms: [propext]
+'LeanLex.foldBelnap_append' depends on axioms: [propext, Quot.sound]
+'LeanLex.foldBelnap_uniform_polarity_nonempty' depends on axioms: [propext]
+'LeanLex.foldBelnap_never_both_when_uniform_polarity' depends on axioms: [propext]
+'LeanLex.constitutional_dominates_arbitrary_lower_corpus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanLex.corpus_isolation_arbitrary_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanLex.corpus_uniform_polarity_never_conflicts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanLex.bitemporal_cure_never_violates_publication_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanLex.corpus_unpromulgated_is_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 ---

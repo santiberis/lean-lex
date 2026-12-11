@@ -5,3 +5,4 @@ import LeanLex.DSL
 import LeanLex.Cases
 import LeanLex.CTD
 import LeanLex.NonVacuity
+import LeanLex.Invariants

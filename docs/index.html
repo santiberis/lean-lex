@@ -917,10 +917,10 @@
   <main class="wrap" id="top">
     <section class="hero-compact">
       <div class="hero-copy">
-        <p class="eyebrow">lean-lex v1.1 · Kernel-Verified Legal Logic</p>
+        <p class="eyebrow">lean-lex v1.2 · Kernel-Verified Legal Logic</p>
         <h1>Paraconsistent, Bitemporal, Defeasible &amp; CTD Legal DSL</h1>
         <p class="subtitle">
-          Exact browser semantics of <code>Belnap.lean</code>, <code>Bitemporal.lean</code>, <code>Defeasible.lean</code>, <code>Cases.lean</code>, <code>CTD.lean</code>, and <code>NonVacuity.lean</code> across four Mexican legal case studies.
+          Exact browser semantics of <code>Belnap.lean</code>, <code>Bitemporal.lean</code>, <code>Defeasible.lean</code>, <code>Cases.lean</code>, <code>CTD.lean</code>, <code>NonVacuity.lean</code>, and <code>Invariants.lean</code> across four Mexican legal case studies.
         </p>
       </div>
       <div class="hero-pills">
@@ -933,9 +933,9 @@
     <!-- Primary KPI Strip -->
     <section class="kpi-strip" aria-label="Verification metrics">
       <div class="kpi-card">
-        <div class="kpi-value focus">51</div>
+        <div class="kpi-value focus">66</div>
         <div class="kpi-label">Kernel Theorems</div>
-        <div class="kpi-sub">6 non-vacuity witnesses</div>
+        <div class="kpi-sub">13 invariants · 6 non-vacuity</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-value safe">0</div>
@@ -1114,13 +1114,26 @@
 'LeanLex.equal_rank_conflict_is_paraconsistent' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LeanLex.reparation_paid_discharges_reparation' depends on axioms: [propext]
 'LeanLex.chisholm_non_explosion' depends on axioms: [propext, Classical.choice, Quot.sound]
-'LeanLex.cff_art73_spontaneous_defeats_multa' does not depend on any axioms</pre>
+'LeanLex.cff_art73_spontaneous_defeats_multa' does not depend on any axioms
+'LeanLex.ctd_repaired_and_reparation_mutually_exclusive' depends on axioms: [propext]
+'LeanLex.ctd_unreachable_states_impossible' depends on axioms: [propext]
+'LeanLex.ctd_reparation_implies_unrepaired_violation' depends on axioms: [propext]
+'LeanLex.ctd_sanction_requires_unrepaired_when_spontaneous' depends on axioms: [propext]
+'LeanLex.ctd_sanction_iff_unexcused_violation' depends on axioms: [propext]
+'LeanLex.foldBelnap_append' depends on axioms: [propext, Quot.sound]
+'LeanLex.foldBelnap_uniform_polarity_nonempty' depends on axioms: [propext]
+'LeanLex.foldBelnap_never_both_when_uniform_polarity' depends on axioms: [propext]
+'LeanLex.constitutional_dominates_arbitrary_lower_corpus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanLex.corpus_isolation_arbitrary_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanLex.corpus_uniform_polarity_never_conflicts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanLex.bitemporal_cure_never_violates_publication_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanLex.corpus_unpromulgated_is_gap' depends on axioms: [propext, Classical.choice, Quot.sound]</pre>
       </section>
     </div>
 
     <footer>
-      <span>lean-lex v1.1 · Copyright (c) 2026 santiberis · MIT License</span>
-      <span>Exact mirror of LeanLex/Belnap.lean, Bitemporal.lean, Defeasible.lean, Cases.lean, CTD.lean &amp; NonVacuity.lean</span>
+      <span>lean-lex v1.2 · Copyright (c) 2026 santiberis · MIT License</span>
+      <span>Exact mirror of LeanLex/Belnap.lean, Bitemporal.lean, Defeasible.lean, Cases.lean, CTD.lean, NonVacuity.lean &amp; Invariants.lean</span>
     </footer>
   </main>
 
