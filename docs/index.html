@@ -1107,10 +1107,12 @@
 'LeanLex.Belnap.ex_falso_invalid' does not depend on any axioms
 'LeanLex.ex_tunc_erases_past' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LeanLex.ex_nunc_preserves_past' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanLex.cure_respects_effective_until' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LeanLex.retrospective_cure_flips_history_general' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LeanLex.defeats_asymmetric' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LeanLex.lex_superior_resolves_conflict' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LeanLex.equal_rank_conflict_is_paraconsistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LeanLex.reparation_paid_discharges_reparation' depends on axioms: [propext]
 'LeanLex.chisholm_non_explosion' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LeanLex.cff_art73_spontaneous_defeats_multa' does not depend on any axioms</pre>
       </section>
@@ -1177,7 +1179,7 @@
         spontaneousExemption && repairedBeforeAudit && spontaneousCompliance;
       return {
         primaryOwed: true,
-        reparationOwed: true,
+        reparationOwed: !repairedBeforeAudit,
         sanctionOwed: !sanctionDefeated
       };
     }
@@ -1212,10 +1214,8 @@
     function isActiveAt(n, knownAt, validAt, cures) {
       if (knownAt < n.publishedAt) return false;
       if (isAnnulledAt(n, knownAt, validAt)) return false;
-      const inWindow =
-        n.effectiveFrom <= validAt &&
-        (n.effectiveUntil === null || validAt <= n.effectiveUntil);
-      return inWindow || hasActiveCure(n.id, knownAt, validAt, cures);
+      const withinUntil = n.effectiveUntil === null || validAt <= n.effectiveUntil;
+      return withinUntil && (n.effectiveFrom <= validAt || hasActiveCure(n.id, knownAt, validAt, cures));
     }
 
     function defeats(n1, n2) {
@@ -1554,8 +1554,10 @@
           pred: "CFF Art. 17-A actualización + Art. 21 recargos",
           owed: ctdRes.reparationOwed,
           reason: ctdRes.reparationOwed
-            ? "Contrary-to-duty reparation active even under CFF Art. 73 spontaneous compliance."
-            : "Primary satisfied; reparation chain never triggered."
+            ? "Unrepaired violation: actualización + recargos owed until paid."
+            : state.ctdCompliedPrimary
+            ? "Primary satisfied; reparation chain never triggered."
+            : "Discharged: reparation paid before audit (reparation_paid_discharges_reparation)."
         },
         {
           title: "O₃ · Administrative Sanction",
@@ -1587,7 +1589,7 @@
           "primary_compliance_avoids_reparation: O₁ satisfied -> O₂ = false, O₃ = false.";
       } else if (!ctdRes.sanctionOwed) {
         ctdNoteEl.textContent =
-          "cff_art73_spontaneous_defeats_multa + chisholm_non_explosion: O₁ violated -> O₂ (actualización + recargos) = true, O₃ (multa) = false, zero Belnap.both conflicts, unrelated sanctions = neither.";
+          "cff_art73_spontaneous_defeats_multa + reparation_paid_discharges_reparation: O₁ violated, reparation paid spontaneously before SAT requerimiento -> O₂ = false (discharged), O₃ (multa) = false (defeated by CFF Art. 73).";
       } else {
         ctdNoteEl.textContent =
           "post_audit_activates_full_chain + chisholm_non_explosion: Post-requerimiento violation -> O₁ = true, O₂ = true, O₃ = true, zero Belnap.both conflicts, unrelated sanctions = neither.";

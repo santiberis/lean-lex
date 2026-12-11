@@ -94,6 +94,7 @@ theorem nonvacuity_retrospective_cure_flips_history_general :
       c.targetNormId = n.id ∧
       c.retroactiveFrom ≤ validAt ∧
       validAt < n.effectiveFrom ∧
+      withinEffectiveUntil n validAt = true ∧
       n.annulledAt = none ∧
       isActiveAt n t1 validAt [c] = false ∧
       isActiveAt n t2 validAt [c] = true := by
@@ -114,9 +115,9 @@ theorem nonvacuity_retrospective_cure_flips_history_general :
   }
   have hFlip :=
     retrospective_cure_flips_history_general n c 20240901 20240920 20240601
-      (by decide) (by decide) (by decide) rfl (by decide) (by decide) rfl
+      (by decide) (by decide) (by decide) rfl (by decide) (by decide) rfl rfl
   exact ⟨n, c, 20240901, 20240920, 20240601,
-    by decide, by decide, by decide, rfl, by decide, by decide, rfl, hFlip.1, hFlip.2⟩
+    by decide, by decide, by decide, rfl, by decide, by decide, rfl, rfl, hFlip.1, hFlip.2⟩
 
 /-- Non-vacuity witness for `lex_superior_resolves_conflict`:
     all 6 hypotheses are jointly satisfied for BOTH polarities, witnessing
@@ -204,13 +205,13 @@ theorem nonvacuity_cff_art73_spontaneous_defeats_multa :
       stPost.repairedBeforeAudit = false ∧
       (evalCTD chain stTimely).reparationOwed = false ∧
       (evalCTD chain stTimely).sanctionOwed = false ∧
-      (evalCTD chain stSpont).reparationOwed = true ∧
+      (evalCTD chain stSpont).reparationOwed = false ∧
       (evalCTD chain stSpont).sanctionOwed = false ∧
       (evalCTD chain stPost).reparationOwed = true ∧
       (evalCTD chain stPost).sanctionOwed = true := by
   have hTimely := primary_compliance_avoids_reparation cffTaxChain cffStateTimely rfl
   have hSpont := spontaneous_exemption_defeats_sanction cffTaxChain cffStateSpontaneousLate rfl rfl rfl rfl
-  have hPost := post_audit_activates_full_chain cffTaxChain cffStatePostRequerimiento rfl (Or.inl rfl)
+  have hPost := post_audit_activates_full_chain cffTaxChain cffStatePostRequerimiento rfl rfl
   exact ⟨cffTaxChain, cffStateTimely, cffStateSpontaneousLate, cffStatePostRequerimiento,
     rfl, rfl, rfl, rfl, rfl, rfl, rfl,
     hTimely.2.1, hTimely.2.2, hSpont.1, hSpont.2, hPost.2.1, hPost.2.2⟩

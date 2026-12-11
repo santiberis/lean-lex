@@ -81,20 +81,26 @@ def isAnnulledAt (n : LegalNorm) (knownAt validAt : Date) : Bool :=
     else
       false
 
-/-- Returns `true` iff `validAt` falls within `n`'s ordinary `[effectiveFrom, effectiveUntil]` window. -/
-def inNormalWindow (n : LegalNorm) (validAt : Date) : Bool :=
-  decide (n.effectiveFrom ≤ validAt) &&
+/-- Returns `true` iff `validAt` does not exceed `n.effectiveUntil` (if any). -/
+def withinEffectiveUntil (n : LegalNorm) (validAt : Date) : Bool :=
   match n.effectiveUntil with
   | none => true
   | some tEnd => decide (validAt ≤ tEnd)
 
-/-- Two-clock bitemporal validity predicate for a legal norm. -/
+/-- Returns `true` iff `validAt` falls within `n`'s ordinary `[effectiveFrom, effectiveUntil]` window. -/
+def inNormalWindow (n : LegalNorm) (validAt : Date) : Bool :=
+  decide (n.effectiveFrom ≤ validAt) && withinEffectiveUntil n validAt
+
+/-- Two-clock bitemporal validity predicate for a legal norm.
+    Retrospective cures activate `n` prior to `effectiveFrom`, while still respecting
+    `n.effectiveUntil` (a cured norm does not remain active past its expiration date). -/
 def isActiveAt (n : LegalNorm) (knownAt validAt : Date) (cures : List Cure) : Bool :=
   if decide (n.publishedAt ≤ knownAt) then
     if isAnnulledAt n knownAt validAt then
       false
     else
-      inNormalWindow n validAt || hasActiveCure n.id knownAt validAt cures
+      withinEffectiveUntil n validAt &&
+        (decide (n.effectiveFrom ≤ validAt) || hasActiveCure n.id knownAt validAt cures)
   else
     false
 
@@ -140,7 +146,7 @@ theorem ex_nunc_preserves_past :
   constructor
   · intro hPast
     have hnot : ¬ (tAnnul ≤ validAt) := Nat.not_le_of_gt hPast
-    unfold isActiveAt isAnnulledAt inNormalWindow
+    unfold isActiveAt isAnnulledAt withinEffectiveUntil
     rw [hAnn, hMode, hUntil]
     simp [hPub, hKnown, hnot, hEff]
   · intro hFut
@@ -148,8 +154,24 @@ theorem ex_nunc_preserves_past :
     rw [hAnn, hMode]
     simp [hPub, hKnown, hFut]
 
-/-- General retrospective cure law: for a fixed historical `validAt` prior to `n.effectiveFrom`,
-    a retrospective cure published between `t1` and `t2` flips `isActiveAt` from `false` to `true`. -/
+/-- A retrospective cure respects `n.effectiveUntil`: once `validAt > tEnd`,
+    the norm is inactive regardless of any published retrospective cures. -/
+theorem cure_respects_effective_until :
+    ∀ (n : LegalNorm) (knownAt validAt tEnd : Date) (cures : List Cure),
+      n.effectiveUntil = some tEnd →
+      tEnd < validAt →
+      isActiveAt n knownAt validAt cures = false := by
+  intro n knownAt validAt tEnd cures hUntil hPast
+  unfold isActiveAt withinEffectiveUntil
+  rw [hUntil]
+  have hNotLe : ¬ (validAt ≤ tEnd) := Nat.not_le_of_gt hPast
+  by_cases hPub : n.publishedAt ≤ knownAt
+  · by_cases hAnn : isAnnulledAt n knownAt validAt = true <;> simp [hPub, hAnn, hNotLe]
+  · simp [hPub]
+
+/-- General retrospective cure law: for a fixed historical `validAt` prior to `n.effectiveFrom`
+    and within `n.effectiveUntil`, a retrospective cure published between `t1` and `t2`
+    flips `isActiveAt` from `false` to `true`. -/
 theorem retrospective_cure_flips_history_general :
     ∀ (n : LegalNorm) (c : Cure) (t1 t2 validAt : Date),
       n.publishedAt ≤ t1 →
@@ -158,20 +180,21 @@ theorem retrospective_cure_flips_history_general :
       c.targetNormId = n.id →
       c.retroactiveFrom ≤ validAt →
       validAt < n.effectiveFrom →
+      withinEffectiveUntil n validAt = true →
       n.annulledAt = none →
       isActiveAt n t1 validAt [c] = false ∧
       isActiveAt n t2 validAt [c] = true := by
-  intro n c t1 t2 validAt hPub1 hBeforeCure hAfterCure hTarget hRetro hBeforeEff hNoAnn
+  intro n c t1 t2 validAt hPub1 hBeforeCure hAfterCure hTarget hRetro hBeforeEff hWithin hNoAnn
   have hPub2 : n.publishedAt ≤ t2 := Nat.le_trans hPub1 (Nat.le_trans (Nat.le_of_lt hBeforeCure) hAfterCure)
   have hNotEff : ¬ (n.effectiveFrom ≤ validAt) := Nat.not_le_of_gt hBeforeEff
   have hNotCured1 : ¬ (c.curedAt ≤ t1) := Nat.not_le_of_gt hBeforeCure
   constructor
-  · unfold isActiveAt isAnnulledAt inNormalWindow hasActiveCure
+  · unfold isActiveAt isAnnulledAt hasActiveCure
     rw [hNoAnn]
-    simp [hPub1, hNotEff, hNotCured1]
-  · unfold isActiveAt isAnnulledAt inNormalWindow hasActiveCure
+    simp [hPub1, hWithin, hNotEff, hNotCured1]
+  · unfold isActiveAt isAnnulledAt hasActiveCure
     rw [hNoAnn]
-    simp [hPub2, hAfterCure, hRetro, hTarget]
+    simp [hPub2, hWithin, hAfterCure, hRetro, hTarget]
 
 /-- Existential witness: there exists a norm, a retrospective cure, and a fixed `validAt`
     whose legal status at `knownAt = t1` differs from `knownAt = t2 > t1` solely due to
